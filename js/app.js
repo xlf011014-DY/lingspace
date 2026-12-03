@@ -533,10 +533,11 @@
     var btn = e.target.closest && e.target.closest('[data-gallery-step]');
     if (!btn) return;
     var dir = Number(btn.getAttribute('data-gallery-step'));
-    var g = window.__gallery3d;
-    if (!g || !g.state) return;
-    var step = 0.16;
-    g.state.target = Math.min(1, Math.max(0, (g.state.target || 0) + dir * step));
+    var sec = document.getElementById('cases');
+    if (!sec) return;
+    var range = sec.offsetHeight - window.innerHeight;
+    /* 一个箭头 = 走一幅画（一圈 12 屏 / 60 个位） */
+    window.scrollBy({ top: dir * (range / 60) * 1.6, behavior: 'smooth' });
   });
 
   document.addEventListener('ling:goto-contact', function () {

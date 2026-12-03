@@ -158,6 +158,7 @@
             '<span class="gallery__hud-title">作品档案</span>' +
           '</div>' +
           '<div class="gallery__hud-right">' +
+            '<a class="gallery__cta" href="#contact">开始你的专属空间 <span aria-hidden="true">→</span></a>' +
             '<button class="gallery__arrow" type="button" data-gallery-step="-1" aria-label="上一件">' +
               '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
             '</button>' +

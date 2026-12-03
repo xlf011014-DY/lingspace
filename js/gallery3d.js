@@ -127,6 +127,51 @@ function artTexture(item, idx, img) {
   return t;
 }
 
+/* ---------- 走廊尽头的品牌入口 ---------- */
+function brandWallTexture() {
+  const W = 900;
+  const HH = 620;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = HH;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, W, HH);
+  x.textAlign = 'center';
+
+  x.fillStyle = '#8a6f3e';
+  x.font = '400 54px "Songti SC","Noto Serif SC",Georgia,serif';
+  x.fillText('希望您的想法，', W / 2, 180);
+  x.fillText('与成果，也留于此处。', W / 2, 252);
+
+  x.fillStyle = 'rgba(138,111,62,.6)';
+  x.font = '15px ui-monospace, monospace';
+  x.fillText('E V E R Y   I D E A   D E S E R V E S   I T S   O W N   S P A C E .', W / 2, 316);
+
+  x.fillStyle = 'rgba(138,111,62,.44)';
+  x.font = '18px "PingFang SC","Microsoft YaHei",sans-serif';
+  x.fillText('每一种想法，都值得拥有自己的空间。', W / 2, 356);
+
+  /* 按钮 */
+  const bw = 340;
+  const bh = 64;
+  const bx = (W - bw) / 2;
+  const by = 430;
+  x.strokeStyle = 'rgba(138,111,62,.55)';
+  x.lineWidth = 1.4;
+  x.beginPath();
+  x.roundRect ? x.roundRect(bx, by, bw, bh, bh / 2) : x.rect(bx, by, bw, bh);
+  x.stroke();
+
+  x.fillStyle = '#8a6f3e';
+  x.font = '20px "PingFang SC","Microsoft YaHei",sans-serif';
+  x.fillText('开始你的专属空间  →', W / 2, by + 40);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
 /* ---------- 展签 ---------- */
 function labelTexture(item) {
   const W = 600;
@@ -249,6 +294,18 @@ function createGallery(items, host) {
     meshes.push(addPrint(items7[k], k, (i + 0.5) * Math.PI * 2 / INNER_COUNT, R_IN + 0.04, true));
   }
 
+  /* 走廊对面的品牌入口：内墙 180°，避开两侧画框 */
+  const brandMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.2, 2.2),
+    new THREE.MeshBasicMaterial({ map: brandWallTexture(), transparent: true, depthWrite: false })
+  );
+  const bAng = Math.PI;
+  brandMesh.position.set(Math.cos(bAng) * (R_IN + 0.06), 2.5, Math.sin(bAng) * (R_IN + 0.06));
+  brandMesh.lookAt(0, 2.5, 0);
+  brandMesh.userData.intent = 'contact';
+  group.add(brandMesh);
+  prints.push(brandMesh);
+
   /* 图片加载后重画纹理由 */
   items7.forEach((it, idx) => {
     if (it.reserved || !it.art) return;
@@ -306,6 +363,7 @@ function boot() {
   };
 
   let glide = null;
+  let openTimer = 0;
   let focusedMesh = null;
   let dragging = false;
   let downX = 0;
@@ -432,7 +490,7 @@ function boot() {
     const dx = e.clientX - downX;
     const dy = e.clientY - downY;
     if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
-      state.target = downTh + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * 0.0022;
+      state.target = downTh + (Math.abs(dx) > Math.abs(dy) ? dx : dy) * 0.0032;
       state.focused = false;
       focusedMesh = null;
     }
@@ -445,24 +503,33 @@ function boot() {
     const hit = pick(e);
     if (!hit) { stepBack(); return; }
     const mesh = hit.object;
-    if (state.focused && focusedMesh === mesh) {
-      const it = mesh.userData.item;
-      if (it && it.id) {
+    /* 品牌入口：直接滚到联系区 */
+    if (mesh.userData.intent === 'contact') {
+      document.dispatchEvent(new CustomEvent('ling:goto-contact'));
+      return;
+    }
+    const it = mesh.userData.item;
+    goFocus(mesh);
+    /* 点真实作品：镜头滑过去，落定后直接开详情；预留框只聚焦 */
+    if (it && it.id) {
+      clearTimeout(openTimer);
+      openTimer = setTimeout(function () {
         document.dispatchEvent(new CustomEvent('ling:open-case', { detail: { id: it.id } }));
-      }
-    } else {
-      goFocus(mesh);
+      }, 1000);
     }
   });
 
   canvas.addEventListener('pointerleave', () => { dragging = false; });
 
-  section.addEventListener('wheel', e => {
-    if (!state.visible) return;
-    if (document.body.classList.contains('is-locked')) return;
-    if (state.focused) { stepBack(); return; }
-    state.target += (e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * 0.0016;
-  }, { passive: true });
+  /* 用页面滚动位置驱动相机：滚完展厅 section 正好走一圈 */
+  function readScroll() {
+    const rect = section.getBoundingClientRect();
+    const range = section.offsetHeight - window.innerHeight;
+    const p = range > 0 ? Math.min(1, Math.max(0, -rect.top / range)) : 0;
+    state.target = p * TAU;
+  }
+  window.addEventListener('scroll', readScroll, { passive: true });
+  readScroll();
 
   window.addEventListener('keydown', e => {
     if (!state.visible) return;

@@ -1,4 +1,23 @@
-﻿/* ---------------- NEXT PROJECT 预留卡 ---------------- */
+﻿.gallery__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(138,111,62,.42);
+  color: #8a6f3e;
+  font-size: 13px;
+  letter-spacing: .04em;
+  text-decoration: none;
+  transition: background .25s, color .25s, border-color .25s;
+}
+.gallery__cta:hover {
+  background: #8a6f3e;
+  border-color: #8a6f3e;
+  color: #f7f4ed;
+}
+/* ---------------- NEXT PROJECT 预留卡 ---------------- */
 .frame--reserved { cursor: default; }
 .frame__art--empty {
   display: grid;

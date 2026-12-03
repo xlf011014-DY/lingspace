@@ -1,4 +1,58 @@
-﻿.gallery__cta {
+﻿/* ---------------- 手机：展厅改成竖排作品列表（不走 3D 投影） ---------------- */
+@media (max-width: 900px) {
+  .gallery { height: auto !important; min-height: 0; }
+  .gallery__stage { position: static; height: auto; overflow: visible; }
+  .gallery__room, .gallery__glow, .gallery__rail, .gallery__ticks { display: none; }
+  .gallery__canvas { display: none !important; }
+  .gallery__scene {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 34px;
+    padding: 8px 0 10px;
+    perspective: none;
+    transform-style: flat;
+  }
+  .frame {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: min(520px, 100%) !important;
+    margin: 0 auto !important;
+    transform: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    pointer-events: auto !important;
+    display: block;
+  }
+  .frame__art { aspect-ratio: 16 / 10; }
+  .frame__art--empty { aspect-ratio: 16 / 10; }
+  .frame__plate { opacity: 1 !important; transform: none !important; }
+  .gallery__hud { display: none; }
+  .gallery__head {
+    position: static !important;
+    inset: auto !important;
+    padding: calc(var(--nav-h, 76px) + 26px) 0 22px !important;
+  }
+  .frame__art {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+  .frame__art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .gallery__head .h2 { margin-top: 8px; }
+  .gallery__foot { display: none !important; }
+  .gallery__scene { padding-top: 96px; gap: 26px; }
+  .frame__plate { padding-top: 10px; }
+  .gallery__hint { display: none; }
+}
+.gallery__cta {
   display: inline-flex;
   align-items: center;
   gap: 8px;

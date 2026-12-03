@@ -386,6 +386,10 @@
         '<h2 class="detail__title">' + esc(it.title) + '</h2>' +
         '<p class="detail__en">' + esc(it.en || '') + ' · ' + esc(it.client || '') + ' · ' + esc(it.year) + '</p>' +
         '<p class="detail__lede">' + esc(it.summary) + '</p>' +
+        (it.url
+          ? '<a class="detail__site" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">' +
+            '访问项目网站 <b>' + esc(it.domain || '') + '</b><span aria-hidden="true">↗</span></a>'
+          : (it.domain ? '<span class="detail__site detail__site--plain">项目域名 <b>' + esc(it.domain) + '</b><em>品牌项目 · 站点未公开</em></span>' : '')) +
         '<div class="prose detail__body">' + body + '</div>' +
         (it.idea ? '<section class="detail__block"><h3>设计思路</h3><p>' + esc(it.idea) + '</p></section>' : '') +
         (services ? '<section class="detail__block"><h3>服务内容</h3><ul class="detail__services">' + services + '</ul></section>' : '') +

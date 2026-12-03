@@ -1,3 +1,37 @@
+﻿.detail__site--plain {
+  background: rgba(138,111,62,.06);
+  cursor: default;
+  pointer-events: none;
+}
+.detail__site--plain em {
+  font-style: normal;
+  font-size: 11px;
+  opacity: .6;
+  margin-left: 4px;
+}
+/* 详情里的项目网站入口：放在摘要下面，不用滚到底才看得见 */
+.detail__site {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 4px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(138,111,62,.4);
+  color: #8a6f3e;
+  font-size: 13px;
+  text-decoration: none;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.detail__site b {
+  font-weight: 500;
+  letter-spacing: .01em;
+}
+.detail__site:hover {
+  background: #8a6f3e;
+  border-color: #8a6f3e;
+  color: #f7f4ed;
+}
 /* ============================================================
    glass.css — Liquid Glass 材质、按钮、弹层、搜索、详情、菜单
    ============================================================ */

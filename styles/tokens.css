@@ -1,0 +1,126 @@
+﻿/* ============================================================
+   tokens.css — 字体、色彩、间距、动效
+   ------------------------------------------------------------
+   品牌色来自 site-data.js 的 meta.theme，由 JS 写进 --paper /
+   --ink / --accent 等变量；这里只做推导和兜底。
+   ============================================================ */
+
+@font-face {
+  font-family: 'Cormorant';
+  src: url('../assets/fonts/CormorantGaramond.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2018-201D, U+2026;
+}
+@font-face {
+  font-family: 'SongSC';
+  src: url('../assets/fonts/NotoSerifSC.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* ---------- 品牌色（JS 会覆盖） ---------- */
+  --paper: #F4F3EF;
+  --ink: #131312;
+  --accent: #1E3A2E;
+  --accent-soft: #9BB2A4;
+  --accent-warm: #B4552D;
+
+  /* ---------- 派生色 ---------- */
+  --bg: var(--paper);
+  --bg-2: color-mix(in srgb, var(--paper) 90%, var(--ink));
+  --fg: var(--ink);
+  --fg-2: color-mix(in srgb, var(--ink) 78%, var(--paper));
+  --muted: color-mix(in srgb, var(--ink) 52%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 13%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 24%, transparent);
+
+  --glass: color-mix(in srgb, var(--paper) 58%, transparent);
+  --glass-strong: color-mix(in srgb, var(--paper) 82%, transparent);
+  --glass-border: color-mix(in srgb, #fff 62%, transparent);
+  --glass-blur: 22px;
+
+  --shadow-sm: 0 8px 20px -14px rgba(20, 18, 14, .4);
+  --shadow-md: 0 22px 46px -30px rgba(20, 18, 14, .38), 0 4px 12px -8px rgba(20, 18, 14, .16);
+  --shadow-lg: 0 44px 90px -46px rgba(20, 18, 14, .46), 0 10px 26px -16px rgba(20, 18, 14, .2);
+
+  --selection: color-mix(in srgb, var(--accent) 24%, transparent);
+
+  /* ---------- 字体 ---------- */
+  --f-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI Variable Text',
+    'Segoe UI', system-ui, sans-serif;
+  --f-latin: 'Cormorant', 'Cormorant Garamond', Didot, 'Times New Roman', serif;
+  --f-song: 'SongSC', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+
+  /* ---------- 尺度 ---------- */
+  --nav-h: 56px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --container: min(1280px, 100% - var(--gutter) * 2);
+  --section-gap: clamp(84px, 11vh, 150px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 26px;
+  --r-xl: 34px;
+  --r-pill: 999px;
+
+  /* ---------- 动效（Apple 参数） ---------- */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-ios: cubic-bezier(.32, .72, 0, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --dur-1: .16s;
+  --dur-2: .28s;
+  --dur-3: .52s;
+  --dur-reveal: .9s;
+
+  color-scheme: light;
+}
+
+/* ============================================================
+   深色：从 ink 推导，保留品牌色的冷暖
+   ============================================================ */
+body[data-mode='dark'] {
+  --bg: color-mix(in srgb, var(--ink) 90%, #000);
+  --bg-2: color-mix(in srgb, var(--ink) 78%, #000);
+  --fg: color-mix(in srgb, var(--paper) 93%, #fff);
+  --fg-2: color-mix(in srgb, var(--paper) 76%, var(--ink));
+  --muted: color-mix(in srgb, var(--paper) 52%, var(--ink));
+  --line: color-mix(in srgb, #fff 14%, transparent);
+  --line-strong: color-mix(in srgb, #fff 26%, transparent);
+
+  --glass: color-mix(in srgb, var(--ink) 56%, transparent);
+  --glass-strong: color-mix(in srgb, var(--ink) 78%, transparent);
+  --glass-border: color-mix(in srgb, #fff 16%, transparent);
+
+  --accent: color-mix(in srgb, var(--accent) 52%, #F2EFE7);
+  --accent-soft: color-mix(in srgb, var(--accent-soft) 62%, #F2EFE7);
+  --accent-warm: color-mix(in srgb, var(--accent-warm) 62%, #F2EFE7);
+
+  --shadow-sm: 0 8px 20px -14px rgba(0, 0, 0, .8);
+  --shadow-md: 0 22px 46px -28px rgba(0, 0, 0, .8), 0 4px 12px -8px rgba(0, 0, 0, .5);
+  --shadow-lg: 0 44px 90px -44px rgba(0, 0, 0, .9), 0 10px 26px -14px rgba(0, 0, 0, .6);
+
+  --selection: color-mix(in srgb, var(--accent) 30%, transparent);
+  color-scheme: dark;
+}
+
+/* 减少动效：时长归零，保留透明度反馈 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: .01ms;
+    --dur-2: .01ms;
+    --dur-3: .01ms;
+    --dur-reveal: .01ms;
+  }
+}
+html.reduce-motion {
+  --dur-1: .01ms;
+  --dur-2: .01ms;
+  --dur-3: .01ms;
+  --dur-reveal: .01ms;
+}

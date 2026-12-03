@@ -59,7 +59,6 @@ function hasWebGL() {
 
 function shouldRun() {
   if (!window.SITE || !window.SITE.cases || !window.SITE.cases.items) return false;
-  if (window.innerWidth < 760) return false;
   if (document.documentElement.classList.contains('reduce-motion')) return false;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   return hasWebGL();
@@ -67,8 +66,9 @@ function shouldRun() {
 
 /* ---------- 画面纹理：渐变 + 噪点 + 截图叠印 ---------- */
 function artTexture(item, idx, img) {
-  const W = 500;
-  const HH = 680;
+  const small = window.innerWidth < 820;
+  const W = small ? 300 : 500;
+  const HH = small ? 408 : 680;
   const c = document.createElement('canvas');
   c.width = W;
   c.height = HH;
@@ -256,6 +256,15 @@ function createGallery(items, host) {
   const labelGeo = new THREE.PlaneGeometry(PRINT_W, 0.32);
   const frameMat = new THREE.MeshBasicMaterial({ color: PALETTE.frame });
 
+  /* 画面纹理只做 7 张（每个作品一张），几十个画框共享，手机上显存也扛得住 */
+  const texCache = new Map();
+  function sharedTex(idx) {
+    if (!texCache.has(idx)) {
+      texCache.set(idx, artTexture(items7[idx % slotCount], idx % slotCount));
+    }
+    return texCache.get(idx);
+  }
+
   /* 先用占位纹理建好，图片加载完再换 */
   function addPrint(item, idx, angle, radius, inner) {
     const g = new THREE.Group();
@@ -266,7 +275,7 @@ function createGallery(items, host) {
     frame.position.y = FRAME_Y;
     g.add(frame);
 
-    const mat = new THREE.MeshBasicMaterial({ map: artTexture(item, idx) });
+    const mat = new THREE.MeshBasicMaterial({ map: sharedTex(idx) });
     const mesh = new THREE.Mesh(planeGeo, mat);
     mesh.position.set(0, FRAME_Y, 0.041);
     mesh.userData = { index: idx, item };
@@ -285,18 +294,23 @@ function createGallery(items, host) {
     return mesh;
   }
 
+  /* 画框数量按屏幕定：手机上少一半，网格数量和纹理都省 */
+  const small = window.innerWidth < 820;
+  const outCount = small ? 18 : OUTER_COUNT;
+  const inCount = small ? 12 : INNER_COUNT;
+
   const meshes = [];
-  for (let i = 0; i < OUTER_COUNT; i++) {
-    meshes.push(addPrint(items7[i % slotCount], i % slotCount, i * Math.PI * 2 / OUTER_COUNT, R_OUT - 0.04, false));
+  for (let i = 0; i < outCount; i++) {
+    meshes.push(addPrint(items7[i % slotCount], i % slotCount, i * Math.PI * 2 / outCount, R_OUT - 0.04, false));
   }
-  for (let i = 0; i < INNER_COUNT; i++) {
+  for (let i = 0; i < inCount; i++) {
     const k = (i + 3) % slotCount;
-    meshes.push(addPrint(items7[k], k, (i + 0.5) * Math.PI * 2 / INNER_COUNT, R_IN + 0.04, true));
+    meshes.push(addPrint(items7[k], k, (i + 0.5) * Math.PI * 2 / inCount, R_IN + 0.04, true));
   }
 
   /* 走廊对面的品牌入口：内墙 180°，避开两侧画框 */
   const brandMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.2, 2.2),
+    new THREE.PlaneGeometry(3.6, 2.5),
     new THREE.MeshBasicMaterial({ map: brandWallTexture(), transparent: true, depthWrite: false })
   );
   const bAng = Math.PI;
@@ -312,9 +326,10 @@ function createGallery(items, host) {
     const img = new Image();
     img.decoding = 'async';
     img.onload = () => {
-      const tex = artTexture(it, idx, img);
+      const tex = artTexture(it, idx % slotCount, img);
+      texCache.set(idx % slotCount, tex);
       meshes.forEach(m => {
-        if (m.userData.index === idx) {
+        if (m.userData.index === idx % slotCount) {
           m.material.map = tex;
           m.material.needsUpdate = true;
         }

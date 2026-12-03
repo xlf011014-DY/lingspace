@@ -113,6 +113,11 @@
 
     running = true;
 
+    /* 兜底：任何情况下都要收干净，别把页面盖死 */
+    setTimeout(function () {
+      if (running) { draw(0, color, cx, cy); running = false; }
+    }, dur * 2 + 900);
+
     /* 用户要求减少动效：直接切换，不做逐格动画 */
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       draw(1, color, cx, cy);

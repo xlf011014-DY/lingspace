@@ -425,7 +425,7 @@ function boot() {
     if (inside === state.visible) return;
     state.visible = inside;
     renderer.domElement.style.visibility = inside ? 'visible' : 'hidden';
-    if (inside) start();
+    if (inside) { resize(); start(); }
   }
 
   function resize() {
@@ -469,8 +469,25 @@ function boot() {
     const rect = canvas.getBoundingClientRect();
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    camera.updateMatrixWorld();
     ray.setFromCamera(pointer, camera);
-    return ray.intersectObjects(prints, false)[0];
+    const hits = ray.intersectObjects(prints, false);
+    if (hits.length) return hits[0];
+    /* 兜底：没打中画面时，取离视线最近的一个作品，避免点了没反应 */
+    let best = null;
+    let bestD = 1e9;
+    const dir = new THREE.Vector3();
+    camera.getWorldDirection(dir);
+    const origin = camera.position.clone();
+    prints.forEach(m => {
+      const p = new THREE.Vector3();
+      m.getWorldPosition(p);
+      const to = p.clone().sub(origin);
+      const dist = to.length();
+      const ang = to.normalize().angleTo(dir);
+      if (ang < 0.35 && dist < bestD) { bestD = dist; best = { object: m }; }
+    });
+    return best;
   }
 
   canvas.style.cursor = 'grab';
@@ -552,6 +569,8 @@ function boot() {
   const rawState = state;
   const proxy = {
     get progress() { return rawState.progress; },
+    /* 相机由页面滚动位置驱动，外部写 progress 只是一个空操作 */
+    set progress(_v) {},
     get target() { return rawState.progress; },
     set target(v) {
       /* 0-1 → 弧度 */

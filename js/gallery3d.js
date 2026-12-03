@@ -11,11 +11,6 @@
    降级：<760px、reduce-motion、无 WebGL、file:// 都保留 2D 展厅。
    ============================================================ */
 import * as THREE from 'three';
-import { Reflector } from '../vendor/Reflector.js';
-import { EffectComposer } from '../vendor/postprocessing/EffectComposer.js';
-import { RenderPass } from '../vendor/postprocessing/RenderPass.js';
-import { SSAOPass } from '../vendor/postprocessing/SSAOPass.js';
-import { OutputPass } from '../vendor/postprocessing/OutputPass.js';
 
 const HOST_ID = 'gallery-canvas';
 const SECTION_ID = 'cases';
@@ -851,23 +846,13 @@ function createGallery(items, host) {
 
   scene.add(wallGroup);
 
-  /* ---------- 后处理：SSAO + 输出 ---------- */
   renderer.toneMapping = THREE.NoToneMapping;
-  const composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
 
-  const ssao = new SSAOPass(scene, camera, host.clientWidth, host.clientHeight);
-  ssao.kernelRadius = 0.85;
-  ssao.minDistance = 0.0015;
-  ssao.maxDistance = 0.12;
-  ssao.output = SSAOPass.OUTPUT.Default;
-  composer.addPass(ssao);
-  composer.addPass(new OutputPass());
 
   const camEndA = aEnd - 0.055;
 
   return {
-    scene, camera, renderer, composer, ssao, frames, pickables, camEndA, totalSlots,
+    scene, camera, renderer, frames, pickables, camEndA, totalSlots,
     mats: { floorMat, wallMat, ceilMat, endMat },
     wall: { brandMat, brandLight, brandDark, aEnd, enterChars, enterGroup }
   };
@@ -891,8 +876,6 @@ function boot() {
   }
 
   const { scene, camera, renderer, frames, pickables, camEndA } = ctx;
-  const composer = ctx.composer;
-  const ssao = ctx.ssao;
   section.classList.add('is-3d');
 
   const totalEl = document.querySelector('.gallery__count span');
@@ -1034,8 +1017,6 @@ function boot() {
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
-    composer.setSize(w, h);
-    if (ssao) ssao.setSize(w, h);
   }
 
   function tick(now) {

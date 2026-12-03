@@ -98,6 +98,7 @@
 
   function layoutGallery() {
     if (!galleryEl || !frameEls.length) return;
+    if (galleryEl.classList.contains('is-3d')) return;
     var n = frameEls.length;
     var vh = innerHeight;
     var vw = innerWidth;
@@ -466,17 +467,83 @@
     detailPanel.innerHTML = window.Render.detailHTML(it);
     detailDlg.showModal();
     document.body.classList.add('is-locked');
-    var close = $('[data-close]', detailPanel);
-    if (close) close.addEventListener('click', closeDetail);
+    $$('[data-close]', detailPanel).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var back = b.hasAttribute('data-back');
+        closeDetail();
+        if (back) {
+          setTimeout(function () {
+            var g = document.getElementById('cases');
+            if (!g) return;
+            var top = g.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({ top: top, behavior: state.reduce ? 'auto' : 'smooth' });
+            setTimeout(layoutGallery, 500);
+          }, 160);
+        }
+      });
+    });
     detailPanel.scrollTop = 0;
   }
   function closeDetail() {
     if (!detailDlg.open) return;
     detailDlg.close();
     document.body.classList.remove('is-locked');
+    document.dispatchEvent(new CustomEvent('ling:close-case'));
+    if (window.Dissolve) {
+      Dissolve.reveal({ color: '#F7F4ED', duration: 420 });
+    }
   }
   detailDlg.addEventListener('click', function (e) { if (e.target === detailDlg) closeDetail(); });
   detailDlg.addEventListener('close', function () { document.body.classList.remove('is-locked'); });
+
+  document.addEventListener('ling:open-case', function (e) {
+    if (e.detail && e.detail.id) openCase(e.detail.id);
+  });
+
+  /* 走进展厅：像素溶解盖住后直接落位，再散开 */
+  var exploreBtn = document.querySelector('.btn--explore');
+  if (exploreBtn && window.Dissolve) {
+    exploreBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      var r = exploreBtn.getBoundingClientRect();
+      Dissolve.run({
+        color: '#F7F4ED',
+        x: r.left + r.width / 2,
+        y: r.top + r.height / 2,
+        duration: 520,
+        onMid: function () {
+          var c = document.getElementById('cases');
+          if (!c) return;
+          var html = document.documentElement;
+          var prev = html.style.scrollBehavior;
+          html.style.scrollBehavior = 'auto';
+          window.scrollTo(0, c.getBoundingClientRect().top + window.scrollY);
+          html.style.scrollBehavior = prev;
+          if (window.__gallery3d && window.__gallery3d.state) {
+            window.__gallery3d.state.progress = 0;
+            window.__gallery3d.state.target = 0;
+          }
+        }
+      });
+    });
+  }
+
+  /* 展厅箭头：一步一步走 */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('[data-gallery-step]');
+    if (!btn) return;
+    var dir = Number(btn.getAttribute('data-gallery-step'));
+    var g = window.__gallery3d;
+    if (!g || !g.state) return;
+    var step = 0.16;
+    g.state.target = Math.min(1, Math.max(0, (g.state.target || 0) + dir * step));
+  });
+
+  document.addEventListener('ling:goto-contact', function () {
+    var c = document.getElementById('contact');
+    if (!c) return;
+    c.scrollIntoView({ behavior: state.reduce ? 'auto' : 'smooth', block: 'start' });
+  });
 
   document.addEventListener('click', function (e) {
     var open = e.target.closest('[data-open-case]');

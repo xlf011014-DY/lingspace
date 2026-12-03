@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    sections.css — hero / 关于 / 服务 / 为什么 / 价格 / 流程 / 联系
    ============================================================ */
 
@@ -74,6 +74,30 @@ body[data-mode='dark'] .device {
   padding-bottom: clamp(56px, 10vh, 110px);
   position: relative;
 }
+/* 首屏背景：极简矿石悬浮，压暗后当纹理 */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero__bg-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .26;
+  filter: contrast(1.05) saturate(.8);
+}
+.hero__bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 40%, rgba(247,244,237,.72), rgba(247,244,237,.2) 60%, rgba(247,244,237,.55) 100%),
+    linear-gradient(180deg, rgba(247,244,237,.35), rgba(247,244,237,.1) 40%, rgba(247,244,237,.85));
+}
+.hero__inner { position: relative; z-index: 1; }
 .hero__inner { max-width: 46em; }
 .hero .eyebrow { margin-bottom: clamp(18px, 3vh, 30px); }
 
@@ -110,6 +134,21 @@ body[data-mode='dark'] .device {
   color: var(--accent);
 }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(26px, 4.2vh, 40px); }
+
+/* 走进展厅按钮：中文 + 英文小标 */
+.btn--explore { gap: 10px; padding-right: 18px; }
+.btn__label { font-weight: 600; }
+.btn__en {
+  font-family: var(--f-latin);
+  font-size: 8.5px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  opacity: .48;
+  white-space: nowrap;
+  transform: translateY(-.5px);
+}
+.btn__arrow { font-size: 12px; opacity: .7; transition: transform .3s var(--ease-out); }
+.btn--explore:hover .btn__arrow { transform: translateY(2px); }
 
 .hero__side {
   position: absolute;
@@ -405,6 +444,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
 @media (max-width: 760px) {
   .hero__title { font-size: clamp(28px, 8.6vw, 40px); line-height: 1.3; }
   .hero__sub { font-size: 14px; }
+  .btn__en { display: none; }
   .values { grid-template-columns: 1fr; }
   .service { grid-template-columns: 1fr; gap: 6px; padding: 20px 0; }
   .service__text { grid-column: auto; }

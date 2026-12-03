@@ -1,3 +1,92 @@
+﻿/* ---------------- NEXT PROJECT 预留卡 ---------------- */
+.frame--reserved { cursor: default; }
+.frame__art--empty {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #fbf8f1, #f6f1e7);
+  box-shadow: inset 0 0 0 1px rgba(186,160,112,.32);
+}
+.frame__next {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .28em;
+  color: rgba(150,135,112,.55);
+  text-transform: uppercase;
+}
+/* 3D 模式：旧的底部计数条让位给 HUD */
+.gallery.is-3d .gallery__foot { display: none; }
+
+/* ---------------- 展厅 HUD：左下大标题 + 右下箭头 ---------------- */
+.gallery__hud {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 38;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 var(--gutter, 34px) clamp(28px, 4vh, 48px);
+  pointer-events: none;
+}
+.gallery__hud-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gallery__hud-kicker {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--ink-40, rgba(40,36,30,.42));
+  padding-left: .26em;
+}
+.gallery__hud-title {
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(34px, 5.2vw, 76px);
+  line-height: .92;
+  letter-spacing: .04em;
+  color: var(--ink, #2a2723);
+  padding-left: .04em;
+}
+.gallery__hud-right {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+.gallery__arrow {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-20, rgba(40,36,30,.24));
+  background: transparent;
+  color: var(--ink, #2a2723);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background .25s, border-color .25s, color .25s;
+}
+.gallery__arrow svg { width: 18px; height: 18px; }
+.gallery__arrow:hover {
+  background: var(--ink, #2a2723);
+  border-color: var(--ink, #2a2723);
+  color: #f7f4ed;
+}
+@media (max-width: 900px) {
+  .gallery__hud { display: none; }
+}
+/* 展厅顶部：把首屏与展厅的接缝藏掉 */
+.gallery::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 90px;
+  background: linear-gradient(to bottom, var(--bg, #f7f4ed), rgba(247,244,237,0));
+  z-index: 40;
+  pointer-events: none;
+  opacity: .9;
+}
 /* ============================================================
    gallery.css — 走廊：左右两墙挂画，滚动向前走
    ============================================================ */
@@ -89,6 +178,28 @@ body[data-mode='dark'] .room__glow {
   perspective: 1500px;
   perspective-origin: 50% 50%;
 }
+
+/* 3D 画布（由 gallery3d.js 接管，未启用时隐藏） */
+.gallery__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: none;
+}
+.gallery__canvas canvas { display: block; width: 100% !important; height: 100% !important; }
+.gallery__canvas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 78% 70% at 50% 46%, rgba(0,0,0,0) 42%, rgba(56,48,36,.2) 100%);
+}
+
+/* 3D 生效后，隐藏 2D 布景与画框，保留标题与底部信息 */
+.gallery.is-3d .gallery__room,
+.gallery.is-3d .gallery__scene { display: none; }
+.gallery.is-3d .gallery__canvas { display: block; }
+.gallery.is-3d { height: 1200vh; }
 
 .frame {
   position: absolute;

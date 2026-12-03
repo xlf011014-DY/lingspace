@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    render.js — 把 site-data.js 变成页面
    ============================================================ */
 (function (global) {
@@ -71,13 +71,21 @@
 
     var sec = document.getElementById('top');
     sec.innerHTML =
+      '<div class="hero__bg" aria-hidden="true">' +
+        '<video class="hero__bg-video" autoplay muted loop playsinline preload="metadata">' +
+          '<source src="assets/hero-bg.mp4" type="video/mp4">' +
+        '</video>' +
+      '</div>' +
       '<div class="hero__inner container">' +
         '<p class="eyebrow reveal">' + esc(h.eyebrow || '') + '</p>' +
         '<h1 class="hero__title">' + lines + '</h1>' +
         '<p class="hero__sub reveal" data-delay="1">' + esc(h.sub || '') + '</p>' +
         (h.motto ? '<p class="hero__motto reveal" data-delay="2">' + esc(h.motto) + '</p>' : '') +
         '<div class="hero__actions reveal" data-delay="2">' +
-          (h.primary ? '<a class="btn btn--primary" href="' + esc(h.primary.href) + '">' + esc(h.primary.label) + '<span aria-hidden="true">↓</span></a>' : '') +
+          (h.primary ? '<a class="btn btn--primary btn--explore" href="' + esc(h.primary.href) + '">' +
+            '<span class="btn__label">' + esc(h.primary.label) + '</span>' +
+            (h.primary.en ? '<span class="btn__en">' + esc(h.primary.en) + '</span>' : '') +
+            '<span aria-hidden="true" class="btn__arrow">↓</span></a>' : '') +
           (h.secondary ? '<a class="btn btn--ghost" href="' + esc(h.secondary.href) + '">' + esc(h.secondary.label) + '</a>' : '') +
         '</div>' +
       '</div>' +
@@ -89,24 +97,43 @@
   function renderCases(p) {
     var c = p.cases || {};
     var items = c.items || [];
-    var frames = items.map(function (it, i) {
-      var art = it.desktop || it.cover;
-      var meta = [it.industry, it.year].filter(Boolean).join(' · ');
-      return '<button class="frame" data-open-case="' + esc(it.id) + '" data-i="' + i + '" aria-label="打开案例：' + esc(it.title) + '">' +
-        '<span class="frame__art"><img src="' + esc(art) + '" alt="' + esc(it.title) + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '" decoding="async" draggable="false"></span>' +
-        '<span class="frame__plate">' +
-          '<span class="frame__no">' + esc(it.no) + '</span>' +
-          '<span class="frame__title">' + esc(it.title) + '</span>' +
-          '<span class="frame__meta">' + esc(meta) + '</span>' +
-        '</span>' +
-      '</button>';
-    }).join('');
+    /* 一圈 7 个位（真实 + 预留），走两圈：列表里也一直有内容 */
+    var MIN_SLOTS = 7;
+    var total = MIN_SLOTS * 2;
+    var parts = [];
+    for (var i = 0; i < total; i++) {
+      var k = i % MIN_SLOTS;
+      var it = items[k];
+      if (it) {
+        var art = it.desktop || it.cover;
+        var meta = [it.industry, it.year].filter(Boolean).join(' · ');
+        parts.push('<button class="frame" data-open-case="' + esc(it.id) + '" data-i="' + i + '" aria-label="打开案例：' + esc(it.title) + '">' +
+          '<span class="frame__art"><img src="' + esc(art) + '" alt="' + esc(it.title) + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '" decoding="async" draggable="false"></span>' +
+          '<span class="frame__plate">' +
+            '<span class="frame__no">' + esc(it.no || '') + '</span>' +
+            '<span class="frame__title">' + esc(it.title) + '</span>' +
+            '<span class="frame__meta">' + esc(meta) + '</span>' +
+          '</span>' +
+        '</button>');
+      } else {
+        parts.push('<div class="frame frame--reserved" aria-hidden="true">' +
+          '<span class="frame__art frame__art--empty"><span class="frame__next">NEXT PROJECT</span></span>' +
+          '<span class="frame__plate">' +
+            '<span class="frame__no">—</span>' +
+            '<span class="frame__title">NEXT PROJECT</span>' +
+            '<span class="frame__meta">预留展示位</span>' +
+          '</span>' +
+        '</div>');
+      }
+    }
+    var frames = parts.join('');
 
     var ticks = items.map(function () { return '<i></i>'; }).join('');
 
     var sec = document.getElementById('cases');
     sec.classList.add('gallery');
     sec.style.setProperty('--n', Math.max(items.length, 1));
+    sec.setAttribute('data-slots', String(total));
     sec.innerHTML =
       '<div class="gallery__stage">' +
         '<div class="gallery__room" aria-hidden="true">' +
@@ -115,6 +142,7 @@
           '<div class="room__glow"></div>' +
         '</div>' +
         '<div class="gallery__scene" id="gallery-scene">' + frames + '</div>' +
+        '<div class="gallery__canvas" id="gallery-canvas" aria-hidden="true"></div>' +
         '<div class="gallery__head container">' +
           '<p class="eyebrow">' + esc(c.eyebrow || 'WORK') + '</p>' +
           '<h2 class="h2" id="cases-title">' + raw(c.title || '案例') + '</h2>' +
@@ -123,6 +151,20 @@
           '<span class="gallery__count"><b id="gallery-idx">01</b><span> / ' + String(items.length).padStart(2, '0') + '</span></span>' +
           '<span class="gallery__ticks" aria-hidden="true">' + ticks + '</span>' +
           '<span class="gallery__hint">滚动前进 · 点开看细节</span>' +
+        '</div>' +
+        '<div class="gallery__hud">' +
+          '<div class="gallery__hud-left">' +
+            '<span class="gallery__hud-kicker">SELECTED WORK</span>' +
+            '<span class="gallery__hud-title">作品档案</span>' +
+          '</div>' +
+          '<div class="gallery__hud-right">' +
+            '<button class="gallery__arrow" type="button" data-gallery-step="-1" aria-label="上一件">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            '</button>' +
+            '<button class="gallery__arrow" type="button" data-gallery-step="1" aria-label="下一件">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            '</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
   }
@@ -324,18 +366,28 @@
         }).join('')) +
       '</div>';
     }
+    var services = (it.services || []).map(function (s) {
+      return '<li>' + esc(s) + '</li>';
+    }).join('');
     return media +
       '<div class="detail__content">' +
         '<div class="detail__top">' +
           '<span class="detail__no">' + esc(it.no) + ' / ' + esc(it.industry) + '</span>' +
-          '<button class="icon-btn glass-btn" data-close aria-label="关闭">' +
-            '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
-          '</button>' +
+          '<div class="detail__actions">' +
+            '<button class="detail__back" data-close data-back>' +
+              '<span aria-hidden="true">←</span> 返回展厅' +
+            '</button>' +
+            '<button class="icon-btn glass-btn" data-close aria-label="关闭">' +
+              '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' +
+            '</button>' +
+          '</div>' +
         '</div>' +
         '<h2 class="detail__title">' + esc(it.title) + '</h2>' +
         '<p class="detail__en">' + esc(it.en || '') + ' · ' + esc(it.client || '') + ' · ' + esc(it.year) + '</p>' +
         '<p class="detail__lede">' + esc(it.summary) + '</p>' +
         '<div class="prose detail__body">' + body + '</div>' +
+        (it.idea ? '<section class="detail__block"><h3>设计思路</h3><p>' + esc(it.idea) + '</p></section>' : '') +
+        (services ? '<section class="detail__block"><h3>服务内容</h3><ul class="detail__services">' + services + '</ul></section>' : '') +
         (facts ? '<dl class="detail__facts">' + facts + '</dl>' : '') +
         (it.url ? '<a class="btn btn--primary detail__link" href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer">打开线上站点<span aria-hidden="true">↗</span></a>' : '') +
       '</div>';

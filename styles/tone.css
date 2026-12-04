@@ -152,3 +152,12 @@ body.on-light .ambient__base {
 }
 body.on-light .ambient__glow { opacity: .25; }
 body.on-light .grain { opacity: .04; }
+
+
+/* 顶部露出的那一窄条来自 html 背景，随分区一起换 */
+html:has(body.on-light) {
+  background: #F4F1EA;
+}
+html:has(body:not(.on-light)) {
+  background: #07080C;
+}

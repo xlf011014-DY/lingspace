@@ -62,8 +62,11 @@
   /* ---------------- hero ---------------- */
   function renderHero(p) {
     var h = p.hero || {};
-    var lines = (h.title || []).map(function (line, i) {
+    var lines = (h.slogan || []).map(function (line, i) {
       return '<span class="hero__line" style="--i:' + i + '"><span>' + raw(line) + '</span></span>';
+    }).join('');
+    var body = (h.body || []).map(function (t) {
+      return '<p>' + raw(t) + '</p>';
     }).join('');
     var side = (h.side || []).map(function (t) {
       return '<span>' + esc(t) + '</span>';
@@ -78,19 +81,22 @@
       '</div>' +
       '<div class="hero__inner container">' +
         '<p class="eyebrow reveal">' + esc(h.eyebrow || '') + '</p>' +
-        '<h1 class="hero__title">' + lines + '</h1>' +
-        '<p class="hero__sub reveal" data-delay="1">' + esc(h.sub || '') + '</p>' +
-        (h.motto ? '<p class="hero__motto reveal" data-delay="2">' + esc(h.motto) + '</p>' : '') +
-        '<div class="hero__actions reveal" data-delay="2">' +
+        '<h1 class="hero__title hero__title--slogan">' + lines + '</h1>' +
+        '<p class="hero__thesis reveal" data-delay="1">' + raw(h.thesis || '') + '</p>' +
+        '<div class="hero__body reveal" data-delay="2">' + body + '</div>' +
+        '<div class="hero__actions reveal" data-delay="3">' +
           (h.primary ? '<a class="btn btn--primary btn--explore" href="' + esc(h.primary.href) + '">' +
             '<span class="btn__label">' + esc(h.primary.label) + '</span>' +
             (h.primary.en ? '<span class="btn__en">' + esc(h.primary.en) + '</span>' : '') +
             '<span aria-hidden="true" class="btn__arrow">↓</span></a>' : '') +
-          (h.secondary ? '<a class="btn btn--ghost" href="' + esc(h.secondary.href) + '">' + esc(h.secondary.label) + '</a>' : '') +
+          (h.secondary ? '<a class="btn btn--ghost" href="' + esc(h.secondary.href) + '">' +
+            '<span class="btn__label">' + esc(h.secondary.label) + '</span>' +
+            (h.secondary.en ? '<span class="btn__en">' + esc(h.secondary.en) + '</span>' : '') +
+          '</a>' : '') +
         '</div>' +
       '</div>' +
       (side ? '<div class="hero__side" aria-hidden="true">' + side + '</div>' : '') +
-      '<div class="scroll-cue container"><span class="scroll-cue__track"><i></i></span><span>下滑，走进展厅</span></div>';
+      '<div class="scroll-cue container"><span class="scroll-cue__track"><i></i></span><span>下滑，进入立意</span></div>';
   }
 
   /* ---------------- cases（走廊） ---------------- */
@@ -173,56 +179,83 @@
   /* ---------------- about ---------------- */
   function renderAbout(p) {
     var a = p.about || {};
-    var paras = (a.paragraphs || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
-    var vals = (a.values || []).map(function (v) {
-      return '<li class="value reveal">' +
-        '<span class="value__no">' + esc(v.no) + '</span>' +
-        '<span class="value__title">' + esc(v.title) + '</span>' +
-        '<span class="value__text">' + esc(v.text) + '</span>' +
-      '</li>';
+    var parts = (a.parts || []).map(function (part, i) {
+      var lines = (part.lines || []).map(function (t) { return '<p>' + raw(t) + '</p>'; }).join('');
+      return '<article class="belief reveal" data-delay="' + (i + 1) + '">' +
+        '<span class="belief__no">' + esc(part.no || '') + '</span>' +
+        '<h3 class="belief__title">' + esc(part.title || '') + '</h3>' +
+        '<div class="belief__text">' + lines + '</div>' +
+      '</article>';
     }).join('');
 
     var sec = document.getElementById('about');
     sec.innerHTML =
       '<div class="container">' +
-        '<div class="about">' +
-          '<div class="about__head">' +
-            '<p class="eyebrow">' + esc(a.eyebrow || 'ABOUT') + '</p>' +
-            '<h2 class="h2" id="about-title">' + raw(a.title || '') + '</h2>' +
-            '<p class="about__lede">' + esc(a.lede || '') + '</p>' +
-          '</div>' +
-          '<div class="about__body">' +
-            '<div class="prose">' + paras + '</div>' +
-          '</div>' +
-        '</div>' +
-        (vals ? '<ol class="values" aria-label="我们提供的价值">' + vals + '</ol>' : '') +
+        '<p class="eyebrow reveal">' + esc(a.eyebrow || '') + '</p>' +
+        '<h2 class="h2 reveal">' + raw(a.title || '') + '</h2>' +
+        '<p class="about__lede reveal" data-delay="1">' + raw(a.lede || '') + '</p>' +
+        '<div class="beliefs">' + parts + '</div>' +
+        (a.foot ? '<p class="about__foot reveal">' + raw(a.foot) + '</p>' : '') +
       '</div>';
   }
 
-  /* ---------------- services ---------------- */
+  /* ---------------- method（造弓搭靶） ---------------- */
+  function renderMethod(p) {
+    var m = p.method || {};
+    var steps = (m.steps || []).map(function (st, i) {
+      var lines = (st.lines || []).map(function (t) { return '<p>' + raw(t) + '</p>'; }).join('');
+      return '<li class="mstep reveal" data-delay="' + (i + 1) + '">' +
+        '<div class="mstep__head">' +
+          '<span class="mstep__no">' + esc(st.no || '') + '</span>' +
+          '<span class="mstep__en">' + esc(st.en || '') + '</span>' +
+        '</div>' +
+        '<div class="mstep__body">' +
+          '<h3 class="mstep__title">' + esc(st.title || '') + '<em>' + esc(st.sub || '') + '</em></h3>' +
+          '<div class="mstep__text">' + lines + '</div>' +
+        '</div>' +
+      '</li>';
+    }).join('');
+
+    var sec = document.getElementById('method');
+    if (!sec) return;
+    sec.innerHTML =
+      '<div class="container">' +
+        '<p class="eyebrow reveal">' + esc(m.eyebrow || '') + '</p>' +
+        '<h2 class="h2 reveal">' + raw(m.title || '') + '</h2>' +
+        '<p class="method__lede reveal" data-delay="1">' + raw(m.lede || '') + '</p>' +
+        '<p class="method__intro reveal" data-delay="1">' + raw(m.intro || '') + '</p>' +
+        '<ol class="msteps">' + steps + '</ol>' +
+        (m.foot ? '<p class="method__foot reveal">' + raw(m.foot) + '</p>' : '') +
+      '</div>';
+  }
+
   function renderServices(p) {
     var s = p.services || {};
     var items = (s.items || []).map(function (it, i) {
-      return '<li class="service reveal" style="--i:' + i + '">' +
-        '<span class="service__en">' + esc(it.en) + '</span>' +
-        '<h3 class="service__title">' + esc(it.title) + '</h3>' +
-        '<p class="service__text">' + esc(it.text) + '</p>' +
-      '</li>';
+      return '<article class="svc reveal" data-delay="' + (i + 1) + '">' +
+        '<div class="svc__head">' +
+          '<span class="svc__no">' + esc(it.no || '') + '</span>' +
+          '<h3 class="svc__title">' + esc(it.title || '') + '</h3>' +
+        '</div>' +
+        '<dl class="svc__meta">' +
+          '<div><dt>适合</dt><dd>' + esc(it['for'] || '') + '</dd></div>' +
+          '<div><dt>装什么</dt><dd>' + esc(it.what || '') + '</dd></div>' +
+          '<div><dt>交付</dt><dd>' + esc(it.deliver || '') + '</dd></div>' +
+        '</dl>' +
+        '<p class="svc__one">' + esc(it.one || '') + '</p>' +
+      '</article>';
     }).join('');
 
     var sec = document.getElementById('services');
     sec.innerHTML =
       '<div class="container">' +
-        '<header class="section__head">' +
-          '<p class="eyebrow">' + esc(s.eyebrow || 'SERVICES') + '</p>' +
-          '<h2 class="h2" id="services-title">' + raw(s.title || '') + '</h2>' +
-          '<p class="section__intro">' + esc(s.lead || '') + '</p>' +
-        '</header>' +
-        '<ul class="services">' + items + '</ul>' +
+        '<p class="eyebrow reveal">' + esc(s.eyebrow || '') + '</p>' +
+        '<h2 class="h2 reveal">' + raw(s.title || '') + '</h2>' +
+        '<p class="about__lede reveal" data-delay="1">' + raw(s.lead || '') + '</p>' +
+        '<div class="svcs">' + items + '</div>' +
+        (s.foot ? '<p class="about__foot reveal">' + raw(s.foot) + '</p>' : '') +
       '</div>';
   }
-
-  /* ---------------- why ---------------- */
   function renderWhy(p) {
     var w = p.why || {};
     var items = (w.items || []).map(function (it, i) {
@@ -256,6 +289,13 @@
       return '<li><span>' + esc(a.label) + '</span><b>' + esc(a.price) + '</b></li>';
     }).join('');
 
+    var faq = (pr.faq || []).map(function (f, i) {
+      return '<details class="faq__item">' +
+        '<summary><span>' + esc(f.q) + '</span><i aria-hidden="true"></i></summary>' +
+        '<div class="faq__a"><p>' + raw(f.a) + '</p></div>' +
+      '</details>';
+    }).join('');
+
     var sec = document.getElementById('pricing');
     sec.innerHTML =
       '<div class="container">' +
@@ -280,6 +320,10 @@
           '</div>' +
           '<p class="price__foot">' + esc(pr.foot || '') + '</p>' +
         '</div>' +
+        (faq.length ? '<div class="faq reveal">' +
+          '<h3 class="faq__title">' + esc(pr.faqTitle || '常见问题') + '</h3>' +
+          '<div class="faq__list">' + faq + '</div>' +
+        '</div>' : '') +
       '</div>';
   }
 
@@ -287,48 +331,57 @@
   function renderProcess(p) {
     var pr = p.process || {};
     var items = (pr.items || []).map(function (it, i) {
-      return '<li class="step reveal" style="--i:' + i + '">' +
-        '<span class="step__no">' + esc(it.no) + '</span>' +
-        '<span class="step__title">' + esc(it.title) + '</span>' +
-        '<span class="step__time">' + esc(it.time) + '</span>' +
-        '<p class="step__text">' + esc(it.text) + '</p>' +
+      return '<li class="pstep reveal" data-delay="' + (i + 1) + '">' +
+        '<div class="pstep__head">' +
+          '<span class="pstep__no">' + esc(it.no || '') + '</span>' +
+          '<h3 class="pstep__title">' + esc(it.title || '') + '</h3>' +
+          '<span class="pstep__sub">' + esc(it.subtitle || '') + '</span>' +
+          '<span class="pstep__dur">' + esc(it.dur || '') + '</span>' +
+        '</div>' +
+        '<dl class="pstep__rows">' +
+          '<div><dt>做什么</dt><dd>' + raw(it.do || '') + '</dd></div>' +
+          '<div><dt>产出</dt><dd>' + raw(it.out || '') + '</dd></div>' +
+          '<div><dt>需要你</dt><dd>' + raw(it.need || '') + '</dd></div>' +
+        '</dl>' +
       '</li>';
     }).join('');
 
     var sec = document.getElementById('process');
     sec.innerHTML =
       '<div class="container">' +
-        '<header class="section__head">' +
-          '<p class="eyebrow">' + esc(pr.eyebrow || 'PROCESS') + '</p>' +
-          '<h2 class="h2" id="process-title">' + raw(pr.title || '流程') + '</h2>' +
-        '</header>' +
-        '<ol class="steps">' + items + '</ol>' +
+        '<p class="eyebrow reveal">' + esc(pr.eyebrow || '') + '</p>' +
+        '<h2 class="h2 reveal">' + raw(pr.title || '') + '</h2>' +
+        '<p class="about__lede reveal" data-delay="1">' + raw(pr.lead || '') + '</p>' +
+        '<ol class="psteps">' + items + '</ol>' +
+        (pr.foot ? '<p class="about__foot reveal">' + raw(pr.foot) + '</p>' : '') +
       '</div>';
   }
 
   /* ---------------- contact ---------------- */
   function renderContact(p) {
     var c = p.contact || {};
+    var lines = (c.lines || []).map(function (t) { return '<p>' + raw(t) + '</p>'; }).join('');
+    var actions = (c.actions || []).map(function (a, i) {
+      return '<div class="cact reveal" data-delay="' + (i + 1) + '">' +
+        '<span class="cact__label">' + esc(a.label) + '</span>' +
+        '<span class="cact__text">' + esc(a.text) + '</span>' +
+      '</div>';
+    }).join('');
+
     var sec = document.getElementById('contact');
     sec.innerHTML =
       '<div class="container">' +
-        '<div class="contact__inner">' +
-          '<div class="contact__copy">' +
-            '<p class="eyebrow">' + esc(c.eyebrow || 'CONTACT') + '</p>' +
-            '<h2 class="h2 contact__title" id="contact-title">' + raw(c.title || '联系') + '</h2>' +
-            '<p class="contact__text">' + esc(c.text || '') + '</p>' +
-            (c.motto ? '<p class="contact__motto">' + esc(c.motto) + '</p>' : '') +
-            (c.sub ? '<p class="contact__sub">' + esc(c.sub) + '</p>' : '') +
-          '</div>' +
-          '<div class="contact__card">' +
-            '<span class="contact__label">微信</span>' +
-            '<button class="contact__wechat" data-copy="' + esc(c.wechat) + '" data-label="微信号">' +
-              '<span class="contact__id">' + esc(c.wechat) + '</span>' +
-              '<span class="contact__hint">点击复制</span>' +
-            '</button>' +
-            '<p class="contact__note">' + esc(c.note || '') + '</p>' +
-          '</div>' +
+        '<p class="eyebrow reveal">' + esc(c.eyebrow || '') + '</p>' +
+        '<h2 class="h2 reveal">' + raw(c.title || '') + '</h2>' +
+        '<div class="contact__body reveal" data-delay="1">' + lines + '</div>' +
+        (c.motto ? '<p class="contact__motto reveal" data-delay="2">' + esc(c.motto) + '</p>' : '') +
+        '<div class="cacts">' + actions + '</div>' +
+        '<div class="contact__cta reveal">' +
+          '<button class="btn btn--primary" data-copy="' + esc(c.wechat || '') + '">' +
+            '<span class="btn__label">复制微信 ' + esc(c.wechat || '') + '</span>' +
+          '</button>' +
         '</div>' +
+        (c.note ? '<p class="contact__note">' + esc(c.note) + '</p>' : '') +
       '</div>';
   }
 
@@ -401,12 +454,12 @@
   function render(p) {
     applyTheme(p.meta);
     renderHero(p);
-    renderCases(p);
     renderAbout(p);
+    renderMethod(p);
     renderServices(p);
-    renderWhy(p);
-    renderPricing(p);
+    renderCases(p);
     renderProcess(p);
+    renderPricing(p);
     renderContact(p);
     renderFooter(p);
 

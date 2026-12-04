@@ -16,7 +16,7 @@
   var root = document.documentElement;
   var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
   var state = {
-    modePref: root.dataset.modePref || 'auto',
+    modePref: root.dataset.modePref || 'dark',   /* 翎空间默认暗色：宇宙基调 */
     reduce: root.classList.contains('reduce-motion')
   };
 
@@ -26,6 +26,9 @@
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }
 
   /* ---------------- 外观 ---------------- */
+  /* 启动即落一次主题：否则 body 没有 data-mode，会停在浅色 */
+  body.dataset.mode = resolveMode();
+
   function setMode(pref, evt) {
     var prev = body.dataset.mode;
     state.modePref = pref;

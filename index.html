@@ -21,12 +21,12 @@
 <link rel="stylesheet" href="styles/gallery.css">
   <link rel="stylesheet" href="styles/galaxy.css">
 </head>
-<body data-mode="light">
+<body data-mode="dark">
 
 <script>
 (function () {
   try {
-    var mode = localStorage.getItem('site-mode') || 'auto';
+    var mode = localStorage.getItem('site-mode') || 'dark';
     var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     var reduce = localStorage.getItem('site-reduce') === '1' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;

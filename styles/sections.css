@@ -878,3 +878,19 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   letter-spacing: .06em;
   color: var(--muted);
 }
+
+/* ---- 深色模式下的首屏：矿石视频压暗，蒙层换成夜间 ---- */
+body[data-mode='dark'] .hero__bg-video {
+  opacity: .32;
+  filter: brightness(.42) contrast(1.15) saturate(.6);
+}
+body[data-mode='dark'] .hero__bg::after {
+  background:
+    radial-gradient(ellipse 70% 60% at 30% 40%, rgba(8,9,12,.72), rgba(8,9,12,.28) 58%, rgba(8,9,12,.88) 100%),
+    linear-gradient(180deg, rgba(8,9,12,.5), rgba(8,9,12,.2) 45%, #0a0b0f 100%);
+}
+body[data-mode='dark'] .hero__thesis {
+  border-left-color: rgba(201,169,106,.28);
+  color: rgba(232,226,213,.68);
+}
+body[data-mode='dark'] .hero__body p { color: rgba(232,226,213,.72); }

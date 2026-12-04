@@ -28,7 +28,7 @@ function boot() {
   try {
     astra = createAstraScene(canvas, {
       introDuration: 4.5,
-      flowSpeed: S.flowSpeed || 1,
+      flowSpeed: (S.flowSpeed || 1) * 0.55,
       quality: 'full',
       dimSizeScale: S.dimSizeScale,
       fillX: S.fillX,
@@ -45,10 +45,12 @@ function boot() {
   }
 
   const fieldOptions = {
-    starCount: 8200,
+    starCount: 8600,
     palette: 'astra',
-    scatter: S.scatter || 0.052,
-    size: 2.2,
+    scatter: 0.034,
+    size: 2.1,
+    backgroundRatio: 0.32,
+    rotationDepth: 1.5,
     brightRetention: S.brightRetention
   };
 
@@ -76,6 +78,18 @@ function boot() {
   }
   window.addEventListener('scroll', readScroll, { passive: true });
   readScroll();
+
+  /* 呼吸：极慢的明暗起伏（18–26 秒一周期），让它像夜空而不是屏幕 */
+  let breathRaf = 0;
+  const t0 = performance.now();
+  function breathe() {
+    const t = (performance.now() - t0) / 1000;
+    const k = 0.5 + 0.5 * Math.sin(t * 0.28);
+    const scrolled = Math.min(1, window.scrollY / (window.innerHeight || 1));
+    canvas.style.opacity = String(Math.max(0, (0.86 + k * 0.14) * (1 - scrolled * 0.92)));
+    breathRaf = requestAnimationFrame(breathe);
+  }
+  breathe();
 
   /* 对外：切换形状 */
   window.__heroAstra = astra;

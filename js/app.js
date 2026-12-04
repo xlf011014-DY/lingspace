@@ -70,6 +70,29 @@
     if (state.modePref === 'auto') body.dataset.mode = systemDark.matches ? 'dark' : 'light';
   });
 
+  /* ---------------- 分区明暗：导航跟着反转 ---------------- */
+  (function () {
+    var LIGHT = { about: 1, method: 1, services: 1, process: 1, pricing: 1, contact: 1 };
+    var probeY = 92;
+    var raf = 0;
+    function check() {
+      raf = 0;
+      var light = false;
+      for (var id in LIGHT) {
+        var el = document.getElementById(id);
+        if (!el) continue;
+        var r = el.getBoundingClientRect();
+        if (r.top <= probeY && r.bottom > probeY) { light = true; break; }
+      }
+      body.classList.toggle('on-light', light);
+    }
+    window.addEventListener('scroll', function () {
+      if (!raf) raf = requestAnimationFrame(check);
+    }, { passive: true });
+    window.addEventListener('resize', check);
+    check();
+  })();
+
   /* ---------------- toast ---------------- */
   var toastEl = $('#toast');
   var toastTimer = 0;

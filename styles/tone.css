@@ -1,0 +1,154 @@
+/* ============================================================
+   tone.css — 上深下浅的分区
+   ------------------------------------------------------------
+   BlueYard 取向：浅色米白底 + 近黑字，留白大，字距紧
+   序章（top）深色 → 星系（cases）深色 → 其余浅色
+   ============================================================ */
+
+/* ---------- 浅色区：变量在 section 内重定义 ---------- */
+#about,
+#method,
+#services,
+#process,
+#pricing,
+#contact {
+  --bg: #F4F1EA;
+  --bg-2: #ECE8DF;
+  --fg: #121109;
+  --fg-2: #3A3629;
+  --muted: #6E6957;
+  --line: rgba(18, 17, 9, .12);
+  --line-strong: rgba(18, 17, 9, .22);
+  --surface: rgba(255, 255, 255, .5);
+  --glass: rgba(244, 241, 234, .72);
+  --glass-strong: rgba(244, 241, 234, .9);
+  --glass-border: rgba(255, 255, 255, .7);
+
+  background: var(--bg);
+  color: var(--fg);
+  position: relative;
+}
+
+/* 浅色区的细节：金线改成深赭 */
+#about .eyebrow,
+#method .eyebrow,
+#services .eyebrow,
+#process .eyebrow,
+#pricing .eyebrow,
+#contact .eyebrow {
+  color: #8A6F3E;
+}
+#about .about__lede,
+#method .method__lede,
+#services .about__lede,
+#process .about__lede,
+#contact .contact__body p {
+  color: var(--fg);
+}
+#about .about__foot,
+#method .method__foot,
+#services .about__foot,
+#process .about__foot,
+#pricing .price__foot {
+  color: var(--muted);
+}
+
+/* 浅色区的卡片 */
+#services .svc {
+  background: var(--surface);
+  border-color: var(--line);
+}
+#process .pstep,
+#about .belief,
+#method .mstep,
+#contact .cact {
+  border-color: var(--line);
+}
+
+/* ---------- 过渡：深 → 浅 ---------- */
+#about::before,
+#services::before,
+#pricing::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -120px;
+  height: 120px;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--bg));
+  z-index: 2;
+}
+
+/* 星系之后（services）的过渡反过来：从纯黑到米白 */
+#services {
+  margin-top: 0;
+}
+#services::before {
+  top: -160px;
+  height: 160px;
+  background: linear-gradient(180deg, rgba(5, 6, 10, 1), rgba(244, 241, 234, .0) 78%, var(--bg));
+  opacity: .96;
+}
+
+/* ---------- 首屏在浅色区之前的收口 ---------- */
+.hero {
+  --fg: #EFE8D9;
+  --fg-2: #C9C2B2;
+  --muted: #8A8577;
+  --line: rgba(239, 232, 217, .14);
+  background: #07080C;
+}
+
+/* 页脚跟随浅色 */
+.footer {
+  --fg: #121109;
+  --fg-2: #3A3629;
+  --muted: #6E6957;
+  --line: rgba(18, 17, 9, .12);
+  background: #F4F1EA;
+  color: var(--fg);
+}
+
+/* ---------- 响应式：手机上过渡短一点 ---------- */
+@media (max-width: 900px) {
+  #about::before,
+  #pricing::before { top: -60px; height: 60px; }
+  #services::before { top: -90px; height: 90px; }
+}
+
+
+/* ---------- 导航在浅色区反转 ---------- */
+/* 导航真实的背景在 .nav__inner.glass 上 */
+body.on-light {
+  background: #F4F1EA;
+}
+body.on-light .nav__inner.glass {
+  background:
+    linear-gradient(148deg, rgba(255,255,255,.55), rgba(255,255,255,.18) 42%, rgba(255,255,255,0) 100%),
+    rgba(244, 241, 234, .9);
+  border-color: rgba(18, 17, 9, .1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .8),
+    inset 0 -1px 0 rgba(18, 17, 9, .06),
+    0 14px 34px -24px rgba(18, 17, 9, .42);
+}
+body.on-light .brand__text { color: #121109; }
+body.on-light .nav__links a { color: rgba(18, 17, 9, .52); }
+body.on-light .nav__links a:hover { color: rgba(18, 17, 9, .85); }
+body.on-light .nav__links a.is-active { color: #121109; }
+body.on-light .icon-btn {
+  color: #121109;
+  background: rgba(255, 255, 255, .5);
+  border-color: rgba(18, 17, 9, .12);
+}
+body.on-light .progress { background: rgba(18, 17, 9, .1); }
+body.on-light .progress i { background: #8A6F3E; }
+
+
+/* 背景层跟随（.ambient 是固定定位的装饰层） */
+body.on-light .ambient__base {
+  background: linear-gradient(170deg, #F4F1EA 0%, #EDE9E0 100%);
+}
+body.on-light .ambient__glow { opacity: .25; }
+body.on-light .grain { opacity: .04; }

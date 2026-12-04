@@ -51,10 +51,10 @@
   --f-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text',
     'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Segoe UI Variable Text',
     'Segoe UI', system-ui, sans-serif;
-  --f-latin: 'Instrument Sans', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --f-latin: 'Newsreader', 'Cormorant Garamond', Georgia, serif;
   --f-cond: 'Oswald', 'Arial Narrow', 'PingFang SC', sans-serif;
-  --f-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --f-song: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --f-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --f-song: 'SongSC', 'Noto Serif SC', 'Songti SC', 'STSong', serif;
 
   /* ---------- 尺度 ---------- */
   --nav-h: 56px;

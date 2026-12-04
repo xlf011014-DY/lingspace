@@ -73,10 +73,10 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: -120px;
-  height: 120px;
+  top: 0;
+  height: 72px;
   pointer-events: none;
-  background: linear-gradient(180deg, transparent, var(--bg));
+  background: linear-gradient(180deg, var(--bg), transparent);
   z-index: 2;
 }
 

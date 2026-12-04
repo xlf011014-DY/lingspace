@@ -870,3 +870,11 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
     font-size: 13.5px;
   }
 }
+/* ---- 页脚 Slogan ---- */
+.footer__motto {
+  margin: 0 0 10px;
+  font-family: var(--f-song);
+  font-size: clamp(14px, 1.3vw, 17px);
+  letter-spacing: .06em;
+  color: var(--ink-60, rgba(26,26,24,.62));
+}

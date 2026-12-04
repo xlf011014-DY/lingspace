@@ -391,6 +391,7 @@
     el.innerHTML =
       '<div class="container footer__inner">' +
         '<p class="footer__brand">' + esc(p.meta.name) + '<span>' + esc(p.meta.latin) + '</span></p>' +
+        (f.motto ? '<p class="footer__motto">' + esc(f.motto) + '</p>' : '') +
         '<p class="footer__note">' + esc(f.note || '') + '</p>' +
         '<p class="footer__meta">© ' + esc(f.year || new Date().getFullYear()) + ' · <a href="#top">回到顶部</a></p>' +
       '</div>';

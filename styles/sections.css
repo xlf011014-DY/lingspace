@@ -498,7 +498,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-family: var(--f-song);
   font-size: clamp(16px, 1.6vw, 21px);
   line-height: 1.85;
-  color: var(--ink, #1a1a18);
+  color: var(--fg);
 }
 .beliefs {
   display: grid;
@@ -579,7 +579,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-family: var(--f-mono);
   font-size: 22px;
   letter-spacing: .02em;
-  color: var(--ink, #1a1a18);
+  color: var(--fg);
 }
 .mstep__en {
   font-family: var(--f-mono);
@@ -676,7 +676,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-family: var(--f-song);
   font-size: clamp(13px, 1.1vw, 15px);
   line-height: 1.8;
-  color: var(--ink, #1a1a18);
+  color: var(--fg);
 }
 
 /* ---- 共创 ---- */

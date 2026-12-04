@@ -75,9 +75,7 @@
     var sec = document.getElementById('top');
     sec.innerHTML =
       '<div class="hero__bg" aria-hidden="true">' +
-        '<video class="hero__bg-video" autoplay muted loop playsinline preload="metadata">' +
-          '<source src="assets/hero-bg.mp4" type="video/mp4">' +
-        '</video>' +
+        '<canvas class="hero__sky" id="hero-sky"></canvas>' +
       '</div>' +
       '<div class="hero__inner container">' +
         '<p class="eyebrow reveal">' + esc(h.eyebrow || '') + '</p>' +

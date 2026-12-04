@@ -894,3 +894,18 @@ body[data-mode='dark'] .hero__thesis {
   color: rgba(232,226,213,.68);
 }
 body[data-mode='dark'] .hero__body p { color: rgba(232,226,213,.72); }
+
+
+/* ---- 首屏星流画布（替掉原视频） ---- */
+.hero__sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transition: opacity .4s ease;
+}
+.hero__bg {
+  background:
+    radial-gradient(ellipse 80% 70% at 32% 38%, rgba(20,26,38,.9), rgba(10,12,18,.96) 62%, #07080c 100%);
+}

@@ -1,0 +1,179 @@
+/* ============================================================
+   星系舞台（brand register · quiet cosmic editorial）
+   finesse · register=brand · A=nocturne+antique-gold · B=300/650
+   C=orbital-stage · D=three-galaxy · E=deep-space
+   ============================================================ */
+
+.galaxy {
+  position: relative;
+  background: #05060a;
+  color: #e8e2d5;
+  height: 260vh;
+}
+
+.galaxy__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+}
+.galaxy__stage canvas { display: block; width: 100% !important; height: 100% !important; }
+
+/* 中央文字：HTML 叠层，不进 canvas */
+.galaxy__core {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  text-align: center;
+  pointer-events: none;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.galaxy__latin {
+  font-family: var(--f-mono);
+  font-size: clamp(13px, 1.2vw, 16px);
+  letter-spacing: .52em;
+  text-indent: .52em;
+  color: rgba(232, 226, 213, .62);
+}
+.galaxy__cn {
+  font-family: var(--f-song);
+  font-size: clamp(34px, 5vw, 64px);
+  letter-spacing: .18em;
+  text-indent: .18em;
+  color: #efe8d9;
+  line-height: 1.1;
+}
+.galaxy__slogan {
+  font-family: var(--f-song);
+  font-size: clamp(11px, .95vw, 13px);
+  letter-spacing: .14em;
+  color: rgba(201, 169, 106, .72);
+}
+
+.galaxy__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: rgba(232, 226, 213, .42);
+  z-index: 3;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.galaxy__tip {
+  position: fixed;
+  z-index: 60;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, .86);
+  border: 1px solid rgba(201, 169, 106, .28);
+  color: #efe8d9;
+  font-size: 12px;
+  letter-spacing: .04em;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity .18s, transform .18s;
+  white-space: nowrap;
+}
+.galaxy__tip.is-on { opacity: 1; transform: translateY(0); }
+
+/* 降级列表 */
+.galaxy__list {
+  display: none;
+  list-style: none;
+  margin: 0 auto;
+  padding: 96px 24px 40px;
+  max-width: 640px;
+  position: relative;
+  z-index: 4;
+}
+.gstar { border-bottom: 1px solid rgba(232, 226, 213, .08); }
+.gstar__btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 20px 4px;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gstar__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #b0653c;
+  box-shadow: 0 0 14px rgba(176, 101, 60, .6);
+  flex: none;
+}
+.gstar__dot--ring {
+  background: transparent;
+  border: 1px solid rgba(201, 169, 106, .5);
+  box-shadow: none;
+}
+.gstar__body { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.gstar__title {
+  font-family: var(--f-song);
+  font-size: clamp(16px, 1.6vw, 21px);
+  letter-spacing: .04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gstar__meta {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: rgba(232, 226, 213, .42);
+}
+.gstar__no {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  color: rgba(232, 226, 213, .3);
+}
+.gstar--empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 4px;
+  opacity: .55;
+}
+.gstar--empty .gstar__body { flex: 1; min-width: 0; }
+
+/* 无 3D：列表上位 */
+.galaxy:not(.is-galaxy) .galaxy__list { display: block; }
+.galaxy:not(.is-galaxy) {
+  height: auto;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+.galaxy:not(.is-galaxy) .galaxy__stage,
+.galaxy:not(.is-galaxy) .galaxy__core,
+.galaxy:not(.is-galaxy) .galaxy__hint { display: none; }
+
+@media (max-width: 900px) {
+  .galaxy { height: auto; min-height: 0; padding-bottom: 60px; }
+  .galaxy__stage { display: none; }
+  .galaxy__core {
+    position: static;
+    transform: none;
+    padding: 110px 20px 28px;
+  }
+  .galaxy__hint { display: none; }
+  .galaxy__list { display: block; padding: 16px 18px 30px; max-width: 100%; }
+  .gstar__title { font-size: 17px; }
+}

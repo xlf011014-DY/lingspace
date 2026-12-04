@@ -1,0 +1,465 @@
+/* ============================================================
+   galaxy.js — 翎空间数字星系（brand register · quiet cosmic editorial）
+   ------------------------------------------------------------
+   中心：LING SPACE（HTML 叠层，不进 canvas）
+   轨道：三条椭圆，倾斜，速度按半径递减
+   星体：项目 = 实心球 + 辉光；预留 = 空心环
+   深空：3 万点星尘 + 极淡星云
+
+   交互：鼠标视差 / 悬停高亮 / 点击聚焦 / 拖拽旋转 / 滚轮缩放
+   降级：reduce-motion 冻结、窄屏给静态星图、无 WebGL 回退 2D 列表
+
+   对外：window.__galaxy3d、ling:open-case 事件
+   finesse · register=brand · A=nocturne+antique-gold · B=300/650
+    * C=orbital-stage · D=three-galaxy · E=deep-space 【SOUL=8 SPECTACLE=8 DENSITY=3】
+   ============================================================ */
+import * as THREE from 'three';
+
+const HOST_ID = 'galaxy-stage';
+const SECTION_ID = 'cases';
+
+/* ---------- 调色：全部避开纯黑纯白，向品牌暖调偏 ---------- */
+const C = {
+  void: 0x05060a,
+  nebula: 0x141a26,
+  dust: 0xc9d2e0,
+  gold: 0x8a6f3e,
+  goldLit: 0xc9a96a,
+  line: 0xffffff
+};
+
+const RING = [
+  { r: 8.4, tilt: 0.21, count: 2, speed: 0.048 },
+  { r: 14.2, tilt: -0.14, count: 2, speed: 0.030 },
+  { r: 21.6, tilt: 0.31, count: 3, speed: 0.019 }
+];
+
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl')));
+  } catch (e) { return false; }
+}
+
+function canRun() {
+  if (!window.SITE || !window.SITE.cases || !window.SITE.cases.items) return false;
+  if (window.innerWidth < 900) return false;                 /* 手机给静态星图 */
+  if (document.documentElement.classList.contains('reduce-motion')) return false;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  return hasWebGL();
+}
+
+/* ---------- 星尘：三层，程序生成 ---------- */
+function buildDust(scene) {
+  const layers = [
+    { n: 16000, r: 150, size: 0.34, color: C.dust, opacity: 0.5 },
+    { n: 6000, r: 70, size: 0.22, color: 0xdfe6f0, opacity: 0.55 },
+    { n: 500, r: 24, size: 0.18, color: 0xfff3dd, opacity: 0.8 }
+  ];
+  layers.forEach(L => {
+    const pos = new Float32Array(L.n * 3);
+    for (let i = 0; i < L.n; i++) {
+      /* 球壳分布：半径带抖动，避免同心球感 */
+      const u = Math.random(), v = Math.random();
+      const th = 2 * Math.PI * u;
+      const ph = Math.acos(2 * v - 1);
+      const rad = L.r * Math.pow(Math.random(), 0.42);
+      pos[i * 3] = rad * Math.sin(ph) * Math.cos(th);
+      pos[i * 3 + 1] = rad * Math.cos(ph) * 0.55;
+      pos[i * 3 + 2] = rad * Math.sin(ph) * Math.sin(th);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const m = new THREE.PointsMaterial({
+      color: L.color, size: L.size, sizeAttenuation: true,
+      transparent: true, opacity: L.opacity, depthWrite: false
+    });
+    const pts = new THREE.Points(g, m);
+    pts.userData.spin = 0.0006 + Math.random() * 0.0008;
+    scene.add(pts);
+  });
+}
+
+/* ---------- 星体 ---------- */
+function makeOrb(scene, cfg) {
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(cfg.size, 32, 24),
+    new THREE.MeshStandardMaterial({
+      color: cfg.color,
+      roughness: cfg.reserved ? 0.55 : 0.42,
+      metalness: 0.12,
+      emissive: cfg.color,
+      emissiveIntensity: cfg.reserved ? 0.05 : 0.16
+    })
+  );
+  g.add(core);
+
+  /* 辉光：sprite，比后处理便宜得多 */
+  const glowTex = (() => {
+    const s = 128, c = document.createElement('canvas');
+    c.width = c.height = s;
+    const x = c.getContext('2d');
+    const gr = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,.85)');
+    gr.addColorStop(0.28, 'rgba(255,255,255,.22)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, s, s);
+    return new THREE.CanvasTexture(c);
+  })();
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex, color: cfg.glowColor || cfg.color,
+    transparent: true, opacity: cfg.reserved ? 0.18 : 0.5,
+    depthWrite: false, blending: THREE.AdditiveBlending
+  }));
+  glow.scale.setScalar(cfg.size * (cfg.reserved ? 4 : 6));
+  g.add(glow);
+
+  /* 预留位：外面套一个环 */
+  if (cfg.reserved) {
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(cfg.size * 1.9, 0.012, 8, 64),
+      new THREE.MeshBasicMaterial({ color: C.gold, transparent: true, opacity: 0.35 })
+    );
+    ring.rotation.x = Math.PI / 2.2;
+    g.add(ring);
+  }
+
+  g.userData = cfg;
+  scene.add(g);
+  return g;
+}
+
+function buildRingLine(scene, r, tilt) {
+  const pts = [];
+  const seg = 168;
+  for (let i = 0; i <= seg; i++) {
+    const a = (i / seg) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r));
+  }
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({
+    color: C.line, transparent: true, opacity: 0.07
+  }));
+  line.rotation.z = tilt;
+  scene.add(line);
+  return line;
+}
+
+/* ---------- 主场景 ---------- */
+function createGalaxy(host, items) {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(C.void);
+  scene.fog = new THREE.FogExp2(C.void, 0.014);
+
+  const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
+  const camState = { r: 30, theta: 0.35, phi: 1.02, ty: 0 };
+  /* phi: 与 +Y 的夹角，1.02rad ≈ 58°，略微俯视 */
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  host.appendChild(renderer.domElement);
+
+  /* 光：一颗中心冷光 + 一盏极弱顶光 */
+  scene.add(new THREE.PointLight(0xffe9c6, 2.2, 60, 2));
+  const key = new THREE.DirectionalLight(0xbcd0ff, 0.5);
+  key.position.set(-6, 12, 8);
+  scene.add(key);
+  scene.add(new THREE.AmbientLight(0x2a3140, 1.1));
+
+  buildDust(scene);
+
+  /* 三条轨道 + 星体 */
+  const orbs = [];
+  let ringIdx = 0;
+  RING.forEach((ring, ri) => {
+    buildRingLine(scene, ring.r, ring.tilt);
+    for (let i = 0; i < ring.count; i++) {
+      const it = items[ringIdx];
+      const reserved = !it;
+      const base = (ringIdx * 2.4 + ri * 1.7) % (Math.PI * 2);
+      const size = reserved ? 0.30 : (it.id === 'yiyeyishi' ? 0.95 : 0.74);
+      const color = reserved ? C.gold
+        : (it.id === 'yiyeyishi' ? 0xb0653c
+          : it.id === 'lingcha' ? 0x6f8a6a
+            : 0x8a9a9a);
+
+      const orb = makeOrb(scene, {
+        idx: ringIdx, item: it, reserved,
+        size, color,
+        glowColor: reserved ? C.gold : color,
+        ring, base
+      });
+      orbs.push(orb);
+      ringIdx++;
+    }
+  });
+
+  return { scene, camera, renderer, orbs, camState };
+}
+
+/* ---------- 启动 ---------- */
+function boot() {
+  const section = document.getElementById(SECTION_ID);
+  const host = document.getElementById(HOST_ID);
+  if (!section || !host) return;
+
+  const items = (window.SITE.cases.items || []).slice();
+  const slotTotal = Math.max(7, items.length);
+
+  let G;
+  try {
+    G = createGalaxy(host, items);
+  } catch (e) {
+    console.warn('[galaxy] 初始化失败，保留 2D 列表', e);
+    return;
+  }
+
+  const { scene, camera, renderer, orbs, camState } = G;
+  section.classList.add('is-galaxy');
+
+  const state = {
+    running: false, visible: false, raf: 0,
+    hovered: -1, focused: -1,
+    t: 0, lastT: 0,
+    dragging: false, dragX: 0, dragY: 0,
+    camFrom: null, camTo: null, focusT: 1
+  };
+
+  /* ---- 相机 ---- */
+  function placeCamera() {
+    const { r, theta, phi, ty } = camState;
+    camera.position.set(
+      r * Math.sin(phi) * Math.cos(theta),
+      r * Math.cos(phi) + 2.4,
+      r * Math.sin(phi) * Math.sin(theta)
+    );
+    camera.lookAt(0, ty, 0);
+  }
+
+  function focusOrb(i) {
+    const orb = orbs[i];
+    if (!orb) return;
+    const p = orb.position;
+    const dir = p.clone().normalize();
+    const d = orb.userData.size * 6.5;
+    state.camFrom = { r: camState.r, theta: camState.theta, phi: camState.phi, ty: camState.ty };
+    state.camTo = {
+      r: Math.max(d, 3.2),
+      theta: Math.atan2(p.z, p.x),
+      phi: 1.22,
+      ty: p.y
+    };
+    state.focusT = 0;
+    state.focused = i;
+  }
+
+  function unfocus() {
+    if (state.focused < 0) return;
+    state.focused = -1;
+    state.camFrom = { r: camState.r, theta: camState.theta, phi: camState.phi, ty: camState.ty };
+    state.camTo = { r: 30, theta: 0.35, phi: 1.02, ty: 0 };
+    state.focusT = 0;
+  }
+
+  /* ---- 循环 ---- */
+  function tick(now) {
+    state.raf = 0;
+    if (!state.visible || document.body.classList.contains('is-locked')) { state.running = false; return; }
+    state.running = true;
+
+    const t = typeof now === 'number' ? now : performance.now();
+    if (!state.lastT) state.lastT = t;
+    const dt = Math.min(0.05, (t - state.lastT) / 1000);
+    state.lastT = t;
+    state.t += dt;
+
+    /* 星体公转 + 自转 + 呼吸 */
+    orbs.forEach((o, i) => {
+      const u = o.userData;
+      const a = u.base + state.t * u.ring.speed;
+      const rr = u.ring.r;
+      const x = Math.cos(a) * rr;
+      const z = Math.sin(a) * rr;
+      const y = Math.sin(a * 0.5 + u.base) * 0.55 - Math.sin(u.ring.tilt) * rr * 0.18;
+      o.position.set(x, y, z);
+
+      const hover = state.hovered === i ? 1.18 : 1;
+      const focus = state.focused === i ? 1.25 : 1;
+      const s = hover * focus;
+      o.scale.lerp(new THREE.Vector3(s, s, s), 0.12);
+
+      const breathe = 0.5 + 0.5 * Math.sin(state.t * 0.9 + u.base * 2);
+      const glow = o.children[1];
+      if (glow && glow.material) {
+        glow.material.opacity = (u.reserved ? 0.16 : 0.42) + breathe * 0.14;
+      }
+      o.rotation.y += dt * 0.12;
+    });
+
+    /* 相机聚焦插值 */
+    if (state.focusT < 1 && state.camFrom && state.camTo) {
+      state.focusT = Math.min(1, state.focusT + dt / 1.1);
+      const e = 1 - Math.pow(1 - state.focusT, 3);
+      camState.r = state.camFrom.r + (state.camTo.r - state.camFrom.r) * e;
+      camState.phi = state.camFrom.phi + (state.camTo.phi - state.camFrom.phi) * e;
+      camState.ty = state.camFrom.ty + (state.camTo.ty - state.camFrom.ty) * e;
+      let dt2 = state.camTo.theta - state.camFrom.theta;
+      while (dt2 > Math.PI) dt2 -= Math.PI * 2;
+      while (dt2 < -Math.PI) dt2 += Math.PI * 2;
+      camState.theta = state.camFrom.theta + dt2 * e;
+    }
+
+    placeCamera();
+    renderer.render(scene, camera);
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  function start() {
+    if (state.running || !state.visible) return;
+    state.running = true;
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  function syncVisible() {
+    const r = section.getBoundingClientRect();
+    const inside = r.bottom > 160 && r.top < window.innerHeight - 160;
+    if (inside === state.visible) return;
+    state.visible = inside;
+    renderer.domElement.style.visibility = inside ? 'visible' : 'hidden';
+    if (inside) { resize(); start(); }
+  }
+
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w < h ? 60 : 45;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  }
+
+  /* ---- 拾取 ---- */
+  const ray = new THREE.Raycaster();
+  const ptr = new THREE.Vector2();
+  const cores = orbs.map(o => o.children[0]);
+
+  function pick(e) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    ptr.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ptr.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    camera.updateMatrixWorld();
+    ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObjects(cores, false)[0];
+    if (!hit) return -1;
+    return orbs.findIndex(o => o.children[0] === hit.object);
+  }
+
+  /* ---- 交互 ---- */
+  const canvas = renderer.domElement;
+  canvas.style.cursor = 'grab';
+
+  canvas.addEventListener('pointerdown', e => {
+    state.dragging = true;
+    state.dragX = e.clientX; state.dragY = e.clientY;
+    canvas.style.cursor = 'grabbing';
+    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (state.dragging) {
+      const dx = e.clientX - state.dragX;
+      const dy = e.clientY - state.dragY;
+      camState.theta -= dx * 0.004;
+      camState.phi = Math.min(1.45, Math.max(0.42, camState.phi - dy * 0.003));
+      state.dragX = e.clientX; state.dragY = e.clientY;
+      return;
+    }
+    const i = pick(e);
+    state.hovered = i;
+    canvas.style.cursor = i >= 0 ? 'pointer' : 'grab';
+    /* HTML tooltip 跟随 */
+    const tip = document.getElementById('galaxy-tip');
+    if (tip) {
+      if (i >= 0) {
+        const orb = orbs[i];
+        const u = orb.userData;
+        tip.textContent = u.reserved ? 'NEXT PROJECT' : (u.item.title + ' · ' + (u.item.industry || ''));
+        tip.style.left = (e.clientX + 16) + 'px';
+        tip.style.top = (e.clientY - 10) + 'px';
+        tip.classList.add('is-on');
+      } else {
+        tip.classList.remove('is-on');
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerup', e => {
+    const moved = Math.abs(e.clientX - state.dragX) > 6;
+    state.dragging = false;
+    canvas.style.cursor = 'grab';
+    if (moved) return;
+    const i = pick(e);
+    if (i < 0) { unfocus(); return; }
+    const u = orbs[i].userData;
+    if (state.focused === i && u.item && u.item.id) {
+      document.dispatchEvent(new CustomEvent('ling:open-case', { detail: { id: u.item.id } }));
+    } else {
+      focusOrb(i);
+      if (u.item && u.item.id) {
+        clearTimeout(state.openTimer);
+        state.openTimer = setTimeout(() => {
+          if (state.focused === i) {
+            document.dispatchEvent(new CustomEvent('ling:open-case', { detail: { id: u.item.id } }));
+          }
+        }, 1300);
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerleave', () => {
+    state.dragging = false;
+    state.hovered = -1;
+    const tip = document.getElementById('galaxy-tip');
+    if (tip) tip.classList.remove('is-on');
+  });
+
+  canvas.addEventListener('wheel', e => {
+    if (document.body.classList.contains('is-locked')) return;
+    e.preventDefault();
+    camState.r = Math.min(64, Math.max(7, camState.r + e.deltaY * 0.035));
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    if (!state.visible) return;
+    if (document.querySelector('#detail-dialog[open]') || document.querySelector('#search-dialog[open]')) return;
+    if (e.key === 'Escape' && state.focused >= 0) unfocus();
+    if (e.key === 'ArrowRight') { focusOrb((Math.max(state.focused, -1) + 1) % orbs.length); }
+    if (e.key === 'ArrowLeft') { focusOrb((Math.max(state.focused, 0) - 1 + orbs.length) % orbs.length); }
+  });
+
+  document.addEventListener('ling:close-case', unfocus);
+
+  window.addEventListener('scroll', syncVisible, { passive: true });
+  window.addEventListener('resize', () => { resize(); syncVisible(); });
+  new MutationObserver(() => {
+    if (!document.body.classList.contains('is-locked') && state.visible) start();
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  resize();
+  placeCamera();
+  renderer.render(scene, camera);
+  renderer.domElement.style.visibility = 'hidden';
+  syncVisible();
+
+  window.__galaxy3d = { scene, camera, renderer, orbs, state, camState };
+}
+
+if (canRun()) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+}

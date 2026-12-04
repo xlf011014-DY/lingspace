@@ -103,80 +103,50 @@
   function renderCases(p) {
     var c = p.cases || {};
     var items = c.items || [];
-    /* 一圈 7 个位（真实 + 预留），走两圈：列表里也一直有内容 */
     var MIN_SLOTS = 7;
-    var total = MIN_SLOTS * 2;
-    var parts = [];
+    var total = Math.max(MIN_SLOTS, items.length);
+
+    /* 星系舞台 + 降级列表 */
+    var list = '';
     for (var i = 0; i < total; i++) {
-      var k = i % MIN_SLOTS;
-      var it = items[k];
+      var it = items[i];
       if (it) {
         var art = it.desktop || it.cover;
-        var meta = [it.industry, it.year].filter(Boolean).join(' · ');
-        parts.push('<button class="frame" data-open-case="' + esc(it.id) + '" data-i="' + i + '" aria-label="打开案例：' + esc(it.title) + '">' +
-          '<span class="frame__art"><img src="' + esc(art) + '" alt="' + esc(it.title) + '" loading="' + (i < 2 ? 'eager' : 'lazy') + '" decoding="async" draggable="false"></span>' +
-          '<span class="frame__plate">' +
-            '<span class="frame__no">' + esc(it.no || '') + '</span>' +
-            '<span class="frame__title">' + esc(it.title) + '</span>' +
-            '<span class="frame__meta">' + esc(meta) + '</span>' +
-          '</span>' +
-        '</button>');
+        list += '<li class="gstar">' +
+          '<button class="gstar__btn" data-open-case="' + esc(it.id) + '">' +
+            '<span class="gstar__dot" aria-hidden="true"></span>' +
+            '<span class="gstar__body">' +
+              '<span class="gstar__title">' + esc(it.title) + '</span>' +
+              '<span class="gstar__meta">' + esc(it.industry || '') + ' · ' + esc(it.year || '') + '</span>' +
+            '</span>' +
+            '<span class="gstar__no">' + esc(it.no || '') + '</span>' +
+          '</button>' +
+        '</li>';
       } else {
-        parts.push('<div class="frame frame--reserved" aria-hidden="true">' +
-          '<span class="frame__art frame__art--empty"><span class="frame__next">NEXT PROJECT</span></span>' +
-          '<span class="frame__plate">' +
-            '<span class="frame__no">—</span>' +
-            '<span class="frame__title">NEXT PROJECT</span>' +
-            '<span class="frame__meta">预留展示位</span>' +
+        list += '<li class="gstar gstar--empty" aria-hidden="true">' +
+          '<span class="gstar__dot gstar__dot--ring"></span>' +
+          '<span class="gstar__body">' +
+            '<span class="gstar__title">NEXT PROJECT</span>' +
+            '<span class="gstar__meta">预留星位</span>' +
           '</span>' +
-        '</div>');
+        '</li>';
       }
     }
-    var frames = parts.join('');
-
-    var ticks = items.map(function () { return '<i></i>'; }).join('');
 
     var sec = document.getElementById('cases');
-    sec.classList.add('gallery');
-    sec.style.setProperty('--n', Math.max(items.length, 1));
-    sec.setAttribute('data-slots', String(total));
+    sec.classList.add('galaxy');
     sec.innerHTML =
-      '<div class="gallery__stage">' +
-        '<div class="gallery__room" aria-hidden="true">' +
-          '<div class="room__floor"></div>' +
-          '<div class="room__sides"></div>' +
-          '<div class="room__glow"></div>' +
+      '<div class="galaxy__stage" id="galaxy-stage">' +
+        '<div class="galaxy__core">' +
+          '<span class="galaxy__latin">LING&nbsp;SPACE</span>' +
+          '<span class="galaxy__cn">翎空间</span>' +
+          '<span class="galaxy__slogan">' + raw((p.hero && p.hero.slogan ? p.hero.slogan.join(' ') : '')) + '</span>' +
         '</div>' +
-        '<div class="gallery__scene" id="gallery-scene">' + frames + '</div>' +
-        '<div class="gallery__canvas" id="gallery-canvas" aria-hidden="true"></div>' +
-        '<div class="gallery__head container">' +
-          '<p class="eyebrow">' + esc(c.eyebrow || 'WORK') + '</p>' +
-          '<h2 class="h2" id="cases-title">' + raw(c.title || '案例') + '</h2>' +
-        '</div>' +
-        '<div class="gallery__foot container">' +
-          '<span class="gallery__count"><b id="gallery-idx">01</b><span> / ' + String(items.length).padStart(2, '0') + '</span></span>' +
-          '<span class="gallery__ticks" aria-hidden="true">' + ticks + '</span>' +
-          '<span class="gallery__hint">滚动前进 · 点开看细节</span>' +
-        '</div>' +
-        '<div class="gallery__hud">' +
-          '<div class="gallery__hud-left">' +
-            '<span class="gallery__hud-kicker">SELECTED WORK</span>' +
-            '<span class="gallery__hud-title">作品档案</span>' +
-          '</div>' +
-          '<div class="gallery__hud-right">' +
-            '<a class="gallery__cta" href="#contact">开始你的专属空间 <span aria-hidden="true">→</span></a>' +
-            '<button class="gallery__arrow" type="button" data-gallery-step="-1" aria-label="上一件">' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-            '</button>' +
-            '<button class="gallery__arrow" type="button" data-gallery-step="1" aria-label="下一件">' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
-            '</button>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
+      '</div>' +
+      '<div class="galaxy__hint" aria-hidden="true">拖拽旋转 · 滚轮缩放 · 点击星体</div>' +
+      '<div class="galaxy__tip" id="galaxy-tip" aria-hidden="true"></div>' +
+      '<ul class="galaxy__list" aria-label="项目列表">' + list + '</ul>';
   }
-
-  /* ---------------- about ---------------- */
   function renderAbout(p) {
     var a = p.about || {};
     var parts = (a.parts || []).map(function (part, i) {

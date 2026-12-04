@@ -21,7 +21,7 @@
   --line-strong: rgba(18, 17, 9, .22);
   --surface: rgba(255, 255, 255, .5);
   --glass: rgba(244, 241, 234, .72);
-  --glass-strong: rgba(244, 241, 234, .9);
+  --glass-strong: rgba(246, 243, 237, .97);
   --glass-border: rgba(255, 255, 255, .7);
 
   background: var(--bg);
@@ -126,7 +126,7 @@ body.on-light {
 body.on-light .nav__inner.glass {
   background:
     linear-gradient(148deg, rgba(255,255,255,.55), rgba(255,255,255,.18) 42%, rgba(255,255,255,0) 100%),
-    rgba(244, 241, 234, .9);
+    rgba(246, 243, 237, .97);
   border-color: rgba(18, 17, 9, .1);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .8),

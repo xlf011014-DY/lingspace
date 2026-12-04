@@ -475,7 +475,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-size: clamp(15px, 1.5vw, 19px);
   line-height: 1.9;
   letter-spacing: .04em;
-  color: var(--ink-60, rgba(26,26,24,.62));
+  color: var(--muted);
   border-left: 1px solid var(--line, rgba(26,26,24,.18));
   padding-left: 18px;
 }
@@ -487,7 +487,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   margin: 0 0 12px;
   font-size: clamp(13.5px, 1.1vw, 15px);
   line-height: 1.95;
-  color: var(--ink-80, rgba(26,26,24,.8));
+  color: var(--fg-2);
 }
 .hero__body p:last-child { margin-bottom: 0; }
 
@@ -514,7 +514,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-family: var(--f-mono);
   font-size: 11px;
   letter-spacing: .18em;
-  color: var(--ink-40, rgba(26,26,24,.42));
+  color: var(--muted);
   margin-bottom: 14px;
 }
 .belief__title {
@@ -528,7 +528,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   margin: 0 0 12px;
   font-size: clamp(13px, 1.05vw, 14.5px);
   line-height: 1.9;
-  color: var(--ink-70, rgba(26,26,24,.72));
+  color: var(--fg-2);
 }
 .belief__text p:last-child { margin-bottom: 0; }
 .about__foot {
@@ -536,7 +536,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-family: var(--f-song);
   font-size: clamp(14px, 1.3vw, 16px);
   line-height: 1.9;
-  color: var(--ink-60, rgba(26,26,24,.62));
+  color: var(--muted);
   max-width: 40em;
 }
 
@@ -553,7 +553,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   margin: 0 0 clamp(38px, 6vh, 62px);
   font-size: clamp(13px, 1.05vw, 14.5px);
   line-height: 1.95;
-  color: var(--ink-60, rgba(26,26,24,.62));
+  color: var(--muted);
 }
 .msteps {
   list-style: none;
@@ -585,7 +585,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-family: var(--f-mono);
   font-size: 10px;
   letter-spacing: .18em;
-  color: var(--ink-35, rgba(26,26,24,.38));
+  color: var(--muted);
 }
 .mstep__title {
   margin: 0 0 12px;
@@ -598,14 +598,14 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-style: normal;
   font-size: .52em;
   margin-left: 10px;
-  color: var(--ink-45, rgba(26,26,24,.48));
+  color: var(--muted);
   letter-spacing: .1em;
 }
 .mstep__text p {
   margin: 0 0 10px;
   font-size: clamp(13px, 1.05vw, 14.5px);
   line-height: 1.95;
-  color: var(--ink-70, rgba(26,26,24,.72));
+  color: var(--fg-2);
   max-width: 44em;
 }
 .mstep__text p:last-child { margin-bottom: 0; }
@@ -613,7 +613,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   margin-top: clamp(30px, 4vh, 44px);
   font-family: var(--f-song);
   font-size: clamp(14px, 1.3vw, 16px);
-  color: var(--ink-60, rgba(26,26,24,.62));
+  color: var(--muted);
 }
 
 /* ---- 领域 ---- */
@@ -626,7 +626,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   padding: clamp(22px, 2.6vw, 30px);
   border: 1px solid var(--line, rgba(26,26,24,.14));
   border-radius: 14px;
-  background: var(--surface, rgba(255,255,255,.32));
+  background: var(--bg-2);
 }
 .svc__head {
   display: flex;
@@ -638,7 +638,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-family: var(--f-mono);
   font-size: 11px;
   letter-spacing: .12em;
-  color: var(--ink-35, rgba(26,26,24,.38));
+  color: var(--muted);
 }
 .svc__title {
   margin: 0;
@@ -660,14 +660,14 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
 .svc__meta dt {
   font-size: 11.5px;
   letter-spacing: .1em;
-  color: var(--ink-35, rgba(26,26,24,.38));
+  color: var(--muted);
   padding-top: 2px;
 }
 .svc__meta dd {
   margin: 0;
   font-size: clamp(12.5px, 1vw, 13.5px);
   line-height: 1.7;
-  color: var(--ink-70, rgba(26,26,24,.72));
+  color: var(--fg-2);
 }
 .svc__one {
   margin: 0;
@@ -704,7 +704,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   grid-area: no;
   font-family: var(--f-mono);
   font-size: 20px;
-  color: var(--ink-35, rgba(26,26,24,.38));
+  color: var(--muted);
 }
 .pstep__title {
   grid-area: title;
@@ -720,12 +720,12 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-size: 10px;
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--ink-35, rgba(26,26,24,.38));
+  color: var(--muted);
 }
 .pstep__dur {
   grid-area: dur;
   font-size: 11.5px;
-  color: var(--ink-45, rgba(26,26,24,.48));
+  color: var(--muted);
   margin-top: 6px;
 }
 .pstep__rows {
@@ -741,14 +741,14 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
 .pstep__rows dt {
   font-size: 11.5px;
   letter-spacing: .1em;
-  color: var(--ink-35, rgba(26,26,24,.38));
+  color: var(--muted);
   padding-top: 2px;
 }
 .pstep__rows dd {
   margin: 0;
   font-size: clamp(12.5px, 1vw, 13.5px);
   line-height: 1.75;
-  color: var(--ink-70, rgba(26,26,24,.72));
+  color: var(--fg-2);
 }
 
 /* ---- 规制 · FAQ ---- */
@@ -804,7 +804,7 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   margin: 0;
   font-size: clamp(13px, 1.02vw, 14px);
   line-height: 1.95;
-  color: var(--ink-65, rgba(26,26,24,.66));
+  color: var(--fg-2);
 }
 
 /* ---- 启程 ---- */
@@ -816,14 +816,14 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   margin: 0 0 12px;
   font-size: clamp(13.5px, 1.1vw, 15px);
   line-height: 1.95;
-  color: var(--ink-75, rgba(26,26,24,.76));
+  color: var(--fg-2);
 }
 .contact__body p:last-child { margin-bottom: 0; }
 .contact__motto {
   font-family: var(--f-latin);
   font-size: clamp(13px, 1.2vw, 15px);
   letter-spacing: .2em;
-  color: var(--ink-40, rgba(26,26,24,.42));
+  color: var(--muted);
   margin: 0 0 clamp(26px, 4vh, 40px);
 }
 .cacts {
@@ -841,18 +841,18 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-family: var(--f-mono);
   font-size: 11px;
   letter-spacing: .14em;
-  color: var(--ink-40, rgba(26,26,24,.42));
+  color: var(--muted);
   margin-bottom: 8px;
 }
 .cact__text {
   font-size: clamp(12.5px, 1.02vw, 13.5px);
   line-height: 1.7;
-  color: var(--ink-70, rgba(26,26,24,.72));
+  color: var(--fg-2);
 }
 .contact__note {
   margin: 18px 0 0;
   font-size: 12.5px;
-  color: var(--ink-40, rgba(26,26,24,.42));
+  color: var(--muted);
 }
 
 /* ---- 响应式 ---- */
@@ -876,5 +876,5 @@ html.reduce-motion .scroll-cue__track i { animation: none; opacity: .7; }
   font-family: var(--f-song);
   font-size: clamp(14px, 1.3vw, 17px);
   letter-spacing: .06em;
-  color: var(--ink-60, rgba(26,26,24,.62));
+  color: var(--muted);
 }

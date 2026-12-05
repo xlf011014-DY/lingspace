@@ -29,9 +29,9 @@ const C = {
 };
 
 const RING = [
-  { r: 9.8, tilt: 0.21, count: 2, speed: 0.044 },
-  { r: 14.2, tilt: -0.14, count: 2, speed: 0.030 },
-  { r: 21.6, tilt: 0.31, count: 3, speed: 0.019 }
+  { r: 12.2, tilt: 0.21, count: 2, speed: 0.040 },
+  { r: 17.4, tilt: -0.14, count: 2, speed: 0.027 },
+  { r: 24.8, tilt: 0.31, count: 3, speed: 0.017 }
 ];
 
 function hasWebGL() {
@@ -319,7 +319,7 @@ function createGalaxy(host, items) {
   scene.fog = new THREE.FogExp2(C.void, 0.014);
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
-  const camState = { r: 30, theta: 0.35, phi: 1.02, ty: 0 };
+  const camState = { r: 40, theta: 0.28, phi: 1.38, ty: 0 };
   /* phi: 与 +Y 的夹角，1.02rad ≈ 58°，略微俯视 */
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -436,7 +436,7 @@ function boot() {
     if (state.focused < 0) return;
     state.focused = -1;
     state.camFrom = { r: camState.r, theta: camState.theta, phi: camState.phi, ty: camState.ty };
-    state.camTo = { r: 30, theta: 0.35, phi: 1.02, ty: 0 };
+    state.camTo = { r: 40, theta: 0.28, phi: 1.38, ty: 0 };
     state.focusT = 0;
   }
 
@@ -455,8 +455,9 @@ function boot() {
       const y = (-labelVec.y * 0.5 + 0.5) * h;
       const behind = labelVec.z > 1;
       const near = state.hovered === i || state.focused === i;
-      el.style.left = (x + 26).toFixed(1) + "px";
-      el.style.top = (y - 18).toFixed(1) + "px";
+      const up = i % 2 === 0;
+      el.style.left = (x + 22).toFixed(1) + "px";
+      el.style.top = (y + (up ? -46 : 14)).toFixed(1) + "px";
       el.style.opacity = behind ? "0" : (near ? "1" : "0.62");
       el.classList.toggle("is-near", near);
     });
@@ -481,7 +482,7 @@ function boot() {
       const rr = u.ring.r;
       const x = Math.cos(a) * rr;
       const z = Math.sin(a) * rr;
-      const y = Math.sin(a * 0.5 + u.base) * 0.55 - Math.sin(u.ring.tilt) * rr * 0.18;
+      const y = Math.sin(a * 0.5 + u.base) * 0.42 - Math.sin(u.ring.tilt) * rr * 0.16;
       o.position.set(x, y, z);
 
       const hover = state.hovered === i ? 1.16 : 1;

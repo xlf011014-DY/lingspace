@@ -29,7 +29,7 @@ const C = {
 };
 
 const RING = [
-  { r: 8.4, tilt: 0.21, count: 2, speed: 0.048 },
+  { r: 9.8, tilt: 0.21, count: 2, speed: 0.044 },
   { r: 14.2, tilt: -0.14, count: 2, speed: 0.030 },
   { r: 21.6, tilt: 0.31, count: 3, speed: 0.019 }
 ];
@@ -52,10 +52,27 @@ function canRun() {
 /* ---------- 星尘：三层，程序生成 ---------- */
 function buildDust(scene) {
   const layers = [
-    { n: 16000, r: 150, size: 0.34, color: C.dust, opacity: 0.5 },
-    { n: 6000, r: 70, size: 0.22, color: 0xdfe6f0, opacity: 0.55 },
-    { n: 500, r: 24, size: 0.18, color: 0xfff3dd, opacity: 0.8 }
+    { n: 12000, r: 150, size: 0.30, color: C.dust, opacity: 0.3 },
+    { n: 4500, r: 70, size: 0.20, color: 0xdfe6f0, opacity: 0.34 },
+    { n: 380, r: 24, size: 0.16, color: 0xfff3dd, opacity: 0.6 }
   ];
+  /* 圆形点贴图：不加它是方形像素块，整个星场会像马赛克 */
+  const dotTex = (() => {
+    const sz = 64, c = document.createElement('canvas');
+    c.width = c.height = sz;
+    const x = c.getContext('2d');
+    const gr = x.createRadialGradient(sz / 2, sz / 2, 0, sz / 2, sz / 2, sz / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.32, 'rgba(255,255,255,.62)');
+    gr.addColorStop(0.62, 'rgba(255,255,255,.14)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr;
+    x.fillRect(0, 0, sz, sz);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+
   layers.forEach(L => {
     const pos = new Float32Array(L.n * 3);
     for (let i = 0; i < L.n; i++) {
@@ -72,7 +89,9 @@ function buildDust(scene) {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const m = new THREE.PointsMaterial({
       color: L.color, size: L.size, sizeAttenuation: true,
-      transparent: true, opacity: L.opacity, depthWrite: false
+      transparent: true, opacity: L.opacity, depthWrite: false,
+      map: dotTex, alphaTest: 0.02,
+      blending: THREE.AdditiveBlending
     });
     const pts = new THREE.Points(g, m);
     pts.userData.spin = 0.0006 + Math.random() * 0.0008;
@@ -125,6 +144,35 @@ function makeOrb(scene, cfg) {
     g.add(ring);
   }
 
+  /* 大气层：比本体大 32% 的反面球，加性混合，给球一圈光边 */
+  const atmo = new THREE.Mesh(
+    new THREE.SphereGeometry(cfg.size * 1.32, 32, 24),
+    new THREE.MeshBasicMaterial({
+      color: cfg.glowColor || cfg.color,
+      transparent: true,
+      opacity: cfg.reserved ? 0.04 : 0.1,
+      side: THREE.BackSide,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    })
+  );
+  g.add(atmo);
+
+  /* 表面细纹：极淡的环带，让球不死板 */
+  if (!cfg.reserved) {
+    for (let k = 0; k < 2; k++) {
+      const band = new THREE.Mesh(
+        new THREE.TorusGeometry(cfg.size * (1.01 + k * 0.02), cfg.size * 0.012, 6, 40),
+        new THREE.MeshBasicMaterial({
+          color: 0xffffff, transparent: true, opacity: 0.06 + k * 0.03, depthWrite: false
+        })
+      );
+      band.rotation.x = Math.PI / 2 + (k ? 0.4 : -0.2);
+      band.rotation.z = k ? 0.5 : -0.3;
+      g.add(band);
+    }
+  }
+
   g.userData = cfg;
   scene.add(g);
   return g;
@@ -139,7 +187,7 @@ function buildRingLine(scene, r, tilt) {
   }
   const geo = new THREE.BufferGeometry().setFromPoints(pts);
   const line = new THREE.Line(geo, new THREE.LineBasicMaterial({
-    color: C.line, transparent: true, opacity: 0.07
+    color: C.line, transparent: true, opacity: 0.13
   }));
   line.rotation.z = tilt;
   scene.add(line);
@@ -287,10 +335,19 @@ function boot() {
       const y = Math.sin(a * 0.5 + u.base) * 0.55 - Math.sin(u.ring.tilt) * rr * 0.18;
       o.position.set(x, y, z);
 
-      const hover = state.hovered === i ? 1.18 : 1;
-      const focus = state.focused === i ? 1.25 : 1;
-      const s = hover * focus;
-      o.scale.lerp(new THREE.Vector3(s, s, s), 0.12);
+      const hover = state.hovered === i ? 1.16 : 1;
+      const focus = state.focused === i ? 1.22 : 1;
+      /* 有焦点时，非焦点星体缩小退场 */
+      const away = (state.focused >= 0 && state.focused !== i) ? 0.34 : 1;
+      const s = hover * focus * away;
+      o.scale.lerp(new THREE.Vector3(s, s, s), 0.1);
+
+      /* 大气层：悬停时撑开一圈 */
+      const atmo = o.children[2];
+      if (atmo && atmo.material) {
+        const want = (state.hovered === i ? 0.2 : 0.1) * away;
+        atmo.material.opacity += (want - atmo.material.opacity) * 0.1;
+      }
 
       const breathe = 0.5 + 0.5 * Math.sin(state.t * 0.9 + u.base * 2);
       const glow = o.children[1];

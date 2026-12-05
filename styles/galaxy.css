@@ -179,3 +179,59 @@
   .galaxy__list { display: block; padding: 16px 18px 30px; max-width: 100%; }
   .gstar__title { font-size: 17px; }
 }
+
+
+/* ---------- 星体旁的项目标签 ---------- */
+.galaxy__labels {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.glabel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(8, 10, 16, .55);
+  border: 1px solid rgba(201, 169, 106, .18);
+  backdrop-filter: blur(8px);
+  text-decoration: none;
+  color: #e8e2d5;
+  white-space: nowrap;
+  transition: opacity .25s, background .25s, border-color .25s;
+}
+.glabel__text { display: flex; flex-direction: column; line-height: 1.2; }
+.glabel__text b {
+  font-family: var(--f-song);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: .04em;
+  color: #efe8d9;
+}
+.glabel__text i {
+  font-style: normal;
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  letter-spacing: .1em;
+  color: rgba(232, 226, 213, .5);
+  margin-top: 3px;
+}
+.glabel__arrow {
+  font-size: 12px;
+  color: rgba(201, 169, 106, .7);
+  transition: transform .25s;
+}
+.glabel.is-near {
+  background: rgba(201, 169, 106, .16);
+  border-color: rgba(201, 169, 106, .5);
+}
+.glabel.is-near .glabel__arrow { transform: translate(2px, -2px); }
+
+@media (max-width: 900px) {
+  .galaxy__labels { display: none; }
+}

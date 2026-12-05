@@ -194,6 +194,124 @@ function buildRingLine(scene, r, tilt) {
   return line;
 }
 
+
+/* ---------- 中心星球：用 canvas 画大陆/海洋，再贴到球上 ---------- */
+function makePlanetTexture() {
+  const W = 1024, H = 512;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+
+  /* 海：从深蓝黑到暗金 */
+  const sea = x.createLinearGradient(0, 0, 0, H);
+  sea.addColorStop(0, '#131a26');
+  sea.addColorStop(0.45, '#1d2636');
+  sea.addColorStop(0.55, '#222b3a');
+  sea.addColorStop(1, '#0d131c');
+  x.fillStyle = sea;
+  x.fillRect(0, 0, W, H);
+
+  /* 大陆：用随机圆斑聚成块，边缘柔化 */
+  function blob(cx, cy, r, col, alpha) {
+    const g = x.createRadialGradient(cx, cy, r * 0.1, cx, cy, r);
+    g.addColorStop(0, col.replace('ALPHA', alpha));
+    g.addColorStop(0.62, col.replace('ALPHA', alpha * 0.55));
+    g.addColorStop(1, col.replace('ALPHA', 0));
+    x.fillStyle = g;
+    x.beginPath();
+    x.ellipse(cx, cy, r * (1 + Math.random() * 0.4), r * (0.6 + Math.random() * 0.5), Math.random() * 3, 0, Math.PI * 2);
+    x.fill();
+  }
+
+  /* 三块大陆 */
+  const lands = [
+    { x: 0.22, y: 0.42, r: 150 },
+    { x: 0.58, y: 0.36, r: 190 },
+    { x: 0.82, y: 0.6, r: 130 }
+  ];
+  lands.forEach(L => {
+    for (let i = 0; i < 26; i++) {
+      blob(
+        L.x * W + (Math.random() - 0.5) * L.r * 2.2,
+        L.y * H + (Math.random() - 0.5) * L.r * 1.2,
+        L.r * (0.3 + Math.random() * 0.55),
+        'rgba(158,136,98,ALPHA)',
+        0.24 + Math.random() * 0.22
+      );
+    }
+  });
+
+  /* 极地：上下压暗 */
+  const pole = x.createLinearGradient(0, 0, 0, H);
+  pole.addColorStop(0, 'rgba(6,8,14,.9)');
+  pole.addColorStop(0.22, 'rgba(6,8,14,0)');
+  pole.addColorStop(0.78, 'rgba(6,8,14,0)');
+  pole.addColorStop(1, 'rgba(6,8,14,.9)');
+  x.fillStyle = pole;
+  x.fillRect(0, 0, W, H);
+
+  /* 细颗粒，避免大面积纯色 */
+  for (let i = 0; i < 4000; i++) {
+    x.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.035) + ')';
+    x.fillRect(Math.random() * W, Math.random() * H, 1.4, 1.4);
+  }
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+
+/* ---------- 中心星球 + 环 ---------- */
+function buildCore(scene) {
+  const R = 4.6;
+  const tex = makePlanetTexture();
+
+  const planet = new THREE.Mesh(
+    new THREE.SphereGeometry(R, 72, 48),
+    new THREE.MeshStandardMaterial({
+      map: tex,
+      roughness: 0.78,
+      metalness: 0.06,
+      emissive: 0x3a3220,
+      emissiveIntensity: 1.35
+    })
+  );
+  scene.add(planet);
+
+  /* 大气：外圈一层柔光壳 */
+  const atmo = new THREE.Mesh(
+    new THREE.SphereGeometry(R * 1.14, 48, 32),
+    new THREE.MeshBasicMaterial({
+      color: 0xc9a96a, transparent: true, opacity: 0.09,
+      side: THREE.BackSide, blending: THREE.AdditiveBlending, depthWrite: false
+    })
+  );
+  scene.add(atmo);
+
+  /* 环：四条极细的线，像土星环的缝隙，不要一整片 */
+  const rings = [
+    { r: 1.42, w: 0.016, op: 0.42 },
+    { r: 1.52, w: 0.020, op: 0.26 },
+    { r: 1.60, w: 0.012, op: 0.34 },
+    { r: 1.70, w: 0.010, op: 0.18 }
+  ];
+  rings.forEach((cfg, i) => {
+    const rg = new THREE.RingGeometry(R * cfg.r, R * (cfg.r + cfg.w), 192, 1);
+    const rm = new THREE.MeshBasicMaterial({
+      color: i === 1 ? 0x8a7a58 : 0xe0c894,
+      transparent: true, opacity: cfg.op, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    const ring = new THREE.Mesh(rg, rm);
+    ring.rotation.x = Math.PI / 2.42;
+    ring.rotation.z = 0.16;
+    scene.add(ring);
+  });
+
+  return planet;
+}
+
 /* ---------- 主场景 ---------- */
 function createGalaxy(host, items) {
   const scene = new THREE.Scene();
@@ -219,6 +337,15 @@ function createGalaxy(host, items) {
   scene.add(new THREE.AmbientLight(0x2a3140, 1.1));
 
   buildDust(scene);
+  const corePlanet = buildCore(scene);
+
+  /* 斜侧光：给球一个明暗交界，不要均匀发亮 */
+  const coreKey = new THREE.DirectionalLight(0xffe3b0, 2.6);
+  coreKey.position.set(-10, 6, 14);
+  scene.add(coreKey);
+  const coreRim = new THREE.DirectionalLight(0x6f86b8, 0.9);
+  coreRim.position.set(8, -4, -12);
+  scene.add(coreRim);
 
   /* 三条轨道 + 星体 */
   const orbs = [];
@@ -246,7 +373,7 @@ function createGalaxy(host, items) {
     }
   });
 
-  return { scene, camera, renderer, orbs, camState };
+  return { scene, camera, renderer, orbs, camState, corePlanet };
 }
 
 /* ---------- 启动 ---------- */
@@ -313,6 +440,28 @@ function boot() {
     state.focusT = 0;
   }
 
+  /* ---- HTML 标签跟随星体 ---- */
+  const labelEls = Array.prototype.slice.call(document.querySelectorAll(".glabel"));
+  const labelVec = new THREE.Vector3();
+  function updateLabels() {
+    if (!labelEls.length) return;
+    const w = renderer.domElement.clientWidth;
+    const h = renderer.domElement.clientHeight;
+    orbs.forEach((o, i) => {
+      const el = labelEls[i];
+      if (!el) return;
+      labelVec.copy(o.position).project(camera);
+      const x = (labelVec.x * 0.5 + 0.5) * w;
+      const y = (-labelVec.y * 0.5 + 0.5) * h;
+      const behind = labelVec.z > 1;
+      const near = state.hovered === i || state.focused === i;
+      el.style.left = (x + 26).toFixed(1) + "px";
+      el.style.top = (y - 18).toFixed(1) + "px";
+      el.style.opacity = behind ? "0" : (near ? "1" : "0.62");
+      el.classList.toggle("is-near", near);
+    });
+  }
+
   /* ---- 循环 ---- */
   function tick(now) {
     state.raf = 0;
@@ -371,6 +520,7 @@ function boot() {
     }
 
     placeCamera();
+    updateLabels();
     renderer.render(scene, camera);
     state.raf = requestAnimationFrame(tick);
   }

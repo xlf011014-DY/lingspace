@@ -141,6 +141,24 @@
           '<span class="galaxy__slogan">' + raw((p.hero && p.hero.slogan ? p.hero.slogan.join(' ') : '')) + '</span>' +
         '</div>' +
       '</div>' +
+      '<div class="galaxy__labels" id="galaxy-labels" aria-hidden="true">' +
+        (function () {
+          var out = '';
+          for (var i = 0; i < 7; i++) {
+            var it = items[i];
+            var name = it ? it.title : 'NEXT PROJECT';
+            var sub = it ? (it.industry || '') : '预留星位';
+            out += '<a class="glabel" data-label-i="' + i + '" href="#" tabindex="-1">' +
+              '<span class="glabel__text">' +
+                '<b>' + esc(name) + '</b>' +
+                '<i>' + esc(sub) + '</i>' +
+              '</span>' +
+              '<span class="glabel__arrow" aria-hidden="true">↗</span>' +
+            '</a>';
+          }
+          return out;
+        })() +
+      '</div>' +
       '<div class="galaxy__hint" aria-hidden="true">拖拽旋转 · 滚轮缩放 · 点击星体</div>' +
       '<div class="galaxy__tip" id="galaxy-tip" aria-hidden="true"></div>' +
       '<ul class="galaxy__list" aria-label="项目列表">' + list + '</ul>';

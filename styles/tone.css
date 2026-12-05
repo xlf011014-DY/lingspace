@@ -161,3 +161,83 @@ html:has(body.on-light) {
 html:has(body:not(.on-light)) {
   background: #07080C;
 }
+
+
+/* ============================================================
+   服务区重排：卡片 → 编辑式纵列
+   两列卡片像 SaaS 功能页，改成细线分隔的条目
+   ============================================================ */
+#services .svcs {
+  display: block;
+  border-top: 1px solid var(--line);
+}
+#services .svc {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 780px);
+  align-items: start;
+  gap: clamp(24px, 4vw, 72px);
+  padding: clamp(28px, 4vh, 44px) 0;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+}
+#services .svc__head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin: 0;
+}
+#services .svc__no {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: .1em;
+  color: var(--muted);
+}
+#services .svc__title {
+  font-size: clamp(19px, 1.6vw, 23px);
+  letter-spacing: .02em;
+}
+#services .svc__meta {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  display: grid;
+  gap: 9px;
+}
+#services .svc__meta div {
+  display: grid;
+  grid-template-columns: 4.6em 1fr;
+  gap: 16px;
+}
+#services .svc__meta dt {
+  font-size: 12px;
+  letter-spacing: .08em;
+  color: var(--muted);
+}
+#services .svc__meta dd {
+  font-size: clamp(13px, 1.02vw, 14.5px);
+  line-height: 1.75;
+  color: var(--fg-2);
+}
+#services .svc__one {
+  grid-column: 2;
+  margin: 14px 0 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  font-family: var(--f-song);
+  font-size: clamp(14px, 1.15vw, 16px);
+  line-height: 1.8;
+  color: var(--fg);
+}
+
+/* 造弓：编号收小，让标题占主位 */
+#method .mstep__no { font-size: 15px; color: var(--muted); }
+#method .mstep__en { font-size: 9.5px; }
+#method .mstep { grid-template-columns: 74px 1fr; }
+
+@media (max-width: 900px) {
+  #services .svc { grid-template-columns: 1fr; gap: 14px; }
+  #method .mstep { grid-template-columns: 1fr; }
+}

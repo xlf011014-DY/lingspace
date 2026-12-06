@@ -142,7 +142,7 @@ function makeOrb(scene, cfg) {
   if (cfg.modelKey && modelCache[cfg.modelKey]) {
     /* 玻璃球壳：薄、透、高光锐 */
     core = new THREE.Mesh(
-      new THREE.SphereGeometry(cfg.size, 48, 32),
+      new THREE.SphereGeometry(cfg.size * 1.06, 48, 32),
       new THREE.MeshPhysicalMaterial({
         color: 0xd8e2f2,
         metalness: 0.06,
@@ -174,7 +174,7 @@ function makeOrb(scene, cfg) {
         emissiveIntensity: 0.18
       })
     );
-    inner.scale.setScalar(cfg.size * 1.12);
+    inner.scale.setScalar(cfg.size * 1.62);
     g.add(inner);
   } else {
     core = new THREE.Mesh(

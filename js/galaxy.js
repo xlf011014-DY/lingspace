@@ -397,6 +397,107 @@ function makePlanetTexture() {
   return t;
 }
 
+
+/* ---------- 云层贴图：白色云雾 + 透明底，叠在星球上缓慢自转 ---------- */
+function makeCloudTexture() {
+  const W = 2048, H = 1024;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, W, H);
+
+  /* 三组团簇：赤道附近更密，两极稀 */
+  const belts = [
+    { y: 0.30, n: 90, r: 120, a: 0.30 },
+    { y: 0.48, n: 130, r: 160, a: 0.38 },
+    { y: 0.66, n: 80, r: 110, a: 0.26 }
+  ];
+  belts.forEach(b => {
+    for (let i = 0; i < b.n; i++) {
+      const cx = Math.random() * W;
+      const cy = (b.y + (Math.random() - 0.5) * 0.16) * H;
+      const r = b.r * (0.4 + Math.random() * 1.1);
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+      const a = b.a * (0.35 + Math.random() * 0.65);
+      g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
+      g.addColorStop(0.55, 'rgba(255,255,255,' + (a * 0.35) + ')');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g;
+      x.beginPath();
+      x.ellipse(cx, cy, r, r * (0.4 + Math.random() * 0.5), Math.random() * 3, 0, Math.PI * 2);
+      x.fill();
+    }
+  });
+
+  /* 涡旋：几条细长的弧，暗示气流 */
+  x.strokeStyle = 'rgba(255,255,255,.12)';
+  for (let i = 0; i < 40; i++) {
+    const cx = Math.random() * W;
+    const cy = (0.3 + Math.random() * 0.4) * H;
+    const w = 60 + Math.random() * 220;
+    x.lineWidth = 2 + Math.random() * 7;
+    x.beginPath();
+    x.ellipse(cx, cy, w, w * 0.22, (Math.random() - 0.5) * 0.8, 0, Math.PI * 2);
+    x.stroke();
+  }
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+
+/* ---------- 星云背景：包住整个场景的大球 ---------- */
+function makeNebulaTexture() {
+  const W = 2048, H = 1024;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+
+  const bg = x.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#070a14');
+  bg.addColorStop(0.45, '#0c1220');
+  bg.addColorStop(1, '#070a14');
+  x.fillStyle = bg;
+  x.fillRect(0, 0, W, H);
+
+  /* 星云团：冷暖交替，大而柔 */
+  const neb = [
+    { x: 0.16, y: 0.30, r: 460, c: '58,74,120', a: 0.46 },
+    { x: 0.30, y: 0.46, r: 300, c: '132,104,70', a: 0.30 },
+    { x: 0.62, y: 0.22, r: 520, c: '44,58,104', a: 0.40 },
+    { x: 0.80, y: 0.60, r: 420, c: '96,80,96', a: 0.30 },
+    { x: 0.48, y: 0.78, r: 380, c: '40,64,100', a: 0.34 },
+    { x: 0.92, y: 0.36, r: 260, c: '150,120,80', a: 0.24 }
+  ];
+  neb.forEach(n => {
+    const g = x.createRadialGradient(n.x * W, n.y * H, 0, n.x * W, n.y * H, n.r);
+    g.addColorStop(0, 'rgba(' + n.c + ',' + n.a + ')');
+    g.addColorStop(0.45, 'rgba(' + n.c + ',' + (n.a * 0.4) + ')');
+    g.addColorStop(1, 'rgba(' + n.c + ',0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+  });
+
+  /* 银河带：斜穿画面的柔光 + 细密尘埃 */
+  x.save();
+  x.translate(W * 0.5, H * 0.52);
+  x.rotate(-0.32);
+  const band = x.createLinearGradient(0, -170, 0, 170);
+  band.addColorStop(0, 'rgba(200,214,240,0)');
+  band.addColorStop(0.5, 'rgba(206,218,242,.22)');
+  band.addColorStop(1, 'rgba(200,214,240,0)');
+  x.fillStyle = band;
+  x.fillRect(-W, -170, W * 2, 340);
+  x.restore();
+
+  /* 不放星点：这张图铺在 300 半径的球上会被放大成糊块，星点交给星尘层 */
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 /* ---------- 中心星球 + 环 ---------- */
 function buildCore(scene) {
   const R = 4.6;
@@ -414,6 +515,22 @@ function buildCore(scene) {
     })
   );
   scene.add(planet);
+
+  /* 云层：比本体大 1.2%，半透明，缓慢自转 */
+  const cloudMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(R * 1.012, 72, 48),
+    new THREE.MeshStandardMaterial({
+      map: makeCloudTexture(),
+      transparent: true,
+      opacity: 0.5,
+      depthWrite: false,
+      roughness: 1,
+      metalness: 0,
+      emissive: 0xffffff,
+      emissiveIntensity: 0.06
+    })
+  );
+  scene.add(cloudMesh);
 
   /* 大气：外圈一层柔光壳 */
   const atmo = new THREE.Mesh(
@@ -445,7 +562,7 @@ function buildCore(scene) {
     scene.add(ring);
   });
 
-  return planet;
+  return { planet, cloudMesh };
 }
 
 
@@ -466,7 +583,7 @@ function makeEnvMap() {
 
   /* 星云：大块极柔的色斑（暖金 + 冷蓝），决定反射的颜色倾向 */
   const clouds = [
-    { x: 0.18, y: 0.3, r: 420, c: '138,110,70', a: 0.16 },
+    { x: 0.18, y: 0.3, r: 420, c: '138,110,70', a: 0.30 },
     { x: 0.55, y: 0.18, r: 520, c: '70,90,140', a: 0.13 },
     { x: 0.82, y: 0.55, r: 460, c: '110,90,80', a: 0.11 },
     { x: 0.35, y: 0.72, r: 380, c: '60,80,120', a: 0.10 },
@@ -537,8 +654,23 @@ function createGalaxy(host, items) {
   scene.add(key);
   scene.add(new THREE.AmbientLight(0x2a3140, 1.1));
 
+  /* 远景星云：包住场景的大球，抵消 fog 让背景有画面 */
+  const nebula = new THREE.Mesh(
+    new THREE.SphereGeometry(300, 32, 24),
+    new THREE.MeshBasicMaterial({
+      map: makeNebulaTexture(),
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false
+    })
+  );
+  nebula.renderOrder = -1;
+  scene.add(nebula);
+
   buildDust(scene);
-  const corePlanet = buildCore(scene);
+  const core = buildCore(scene);
+  const corePlanet = core.planet;
+  const coreClouds = core.cloudMesh;
 
   /* 斜侧光：给球一个明暗交界，不要均匀发亮 */
   const coreKey = new THREE.DirectionalLight(0xffe3b0, 2.6);
@@ -578,7 +710,7 @@ function createGalaxy(host, items) {
     }
   });
 
-  return { scene, camera, renderer, orbs, camState, corePlanet };
+  return { scene, camera, renderer, orbs, camState, corePlanet, coreClouds };
 }
 
 /* ---------- 启动 ---------- */
@@ -730,6 +862,10 @@ async function boot() {
       while (dt2 < -Math.PI) dt2 += Math.PI * 2;
       camState.theta = state.camFrom.theta + dt2 * e;
     }
+
+    /* 云层比星球慢一点点，制造相对运动 */
+    if (coreClouds) coreClouds.rotation.y += dt * 0.035;
+    if (corePlanet) corePlanet.rotation.y += dt * 0.012;
 
     placeCamera();
     updateLabels();

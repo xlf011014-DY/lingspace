@@ -539,8 +539,9 @@ async function boot() {
       const up = i % 2 === 0;
       el.style.left = (x + 22).toFixed(1) + "px";
       el.style.top = (y + (up ? -46 : 14)).toFixed(1) + "px";
-      el.style.opacity = behind ? "0" : (near ? "1" : "0.62");
+      el.style.opacity = (behind || !near) ? "0" : "1";
       el.classList.toggle("is-near", near);
+      el.style.pointerEvents = near ? "auto" : "none";
     });
   }
 

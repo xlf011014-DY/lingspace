@@ -74,6 +74,7 @@
 }
 
 .galaxy__tip {
+  display: none !important;
   position: fixed;
   z-index: 60;
   padding: 7px 12px;
@@ -203,7 +204,10 @@
   text-decoration: none;
   color: #e8e2d5;
   white-space: nowrap;
-  transition: opacity .25s, background .25s, border-color .25s;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .22s ease, background .25s, border-color .25s, transform .22s;
+  transform: translateY(4px);
 }
 .glabel__text { display: flex; flex-direction: column; line-height: 1.2; }
 .glabel__text b {
@@ -227,6 +231,8 @@
   transition: transform .25s;
 }
 .glabel.is-near {
+  opacity: 1;
+  transform: translateY(0);
   background: rgba(201, 169, 106, .16);
   border-color: rgba(201, 169, 106, .5);
 }

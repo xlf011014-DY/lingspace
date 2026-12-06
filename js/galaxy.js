@@ -161,7 +161,7 @@ function makeOrb(scene, cfg) {
   const g = new THREE.Group();
   let core;
   const shot = cfg.item && (cfg.item.desktop || cfg.item.cover);
-  if (shot && texCache[cfg.item.id]) {
+  if (false && shot && texCache[cfg.item.id]) {
     /* 球内放一张正对镜头的画面（Sprite，永远朝相机），外层再套玻璃壳 */
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({
       map: texCache[cfg.item.id],
@@ -233,7 +233,7 @@ function makeOrb(scene, cfg) {
         emissiveIntensity: 0.18
       })
     );
-    inner.scale.setScalar(cfg.size * 1.62);
+    inner.scale.setScalar(cfg.size * 1.85);
     g.add(inner);
   } else {
     core = new THREE.Mesh(
@@ -491,7 +491,7 @@ function createGalaxy(host, items) {
       const it = items[ringIdx];
       const reserved = !it;
       const base = (ringIdx * 2.4 + ri * 1.7) % (Math.PI * 2);
-      const size = reserved ? 0.34 : (it.id === 'yiyeyishi' ? 1.65 : 1.35);
+      const size = reserved ? 0.36 : (it.id === 'yiyeyishi' ? 1.15 : 0.98);
       const color = reserved ? C.gold
         : (it.id === 'yiyeyishi' ? 0xb0653c
           : it.id === 'lingcha' ? 0x6f8a6a

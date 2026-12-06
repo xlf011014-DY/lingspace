@@ -107,6 +107,27 @@ const MODEL_FILES = {
   stone: 'assets/models/stone.json'
 };
 const modelCache = {};
+const texCache = {};
+
+function loadShot(url, key) {
+  if (!url) return;
+  const t = new THREE.TextureLoader().load(url, tx => {
+    tx.colorSpace = THREE.SRGBColorSpace;
+    tx.anisotropy = 4;
+    texCache[key] = tx;
+    /* 星体已经建好：把贴图补给对应的球 */
+    if (window.__galaxy3d) {
+      window.__galaxy3d.orbs.forEach(o => {
+        if (o.userData.item && o.userData.item.id === key && o.children[0]) {
+          const m = o.children[0].material;
+          if (m && !m.map) {
+            m.map = tx; m.emissiveMap = tx; m.needsUpdate = true;
+          }
+        }
+      });
+    }
+  });
+}
 
 function jsonToGeometry(d) {
   const pos = new Float32Array(d.v.length * 3);
@@ -139,7 +160,45 @@ async function loadModels() {
 function makeOrb(scene, cfg) {
   const g = new THREE.Group();
   let core;
-  if (cfg.modelKey && modelCache[cfg.modelKey]) {
+  const shot = cfg.item && (cfg.item.desktop || cfg.item.cover);
+  if (shot && texCache[cfg.item.id]) {
+    /* 球内放一张正对镜头的画面（Sprite，永远朝相机），外层再套玻璃壳 */
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: texCache[cfg.item.id],
+      transparent: true,
+      opacity: 1,
+      depthWrite: false
+    }));
+    const w = cfg.size * 1.62;
+    sp.scale.set(w, w * 0.62, 1);
+    g.add(sp);
+
+    /* 玻璃壳 */
+    const shell = new THREE.Mesh(
+      new THREE.SphereGeometry(cfg.size * 1.05, 48, 32),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xdce6f4,
+        metalness: 0.12,
+        roughness: 0.03,
+        transparent: true,
+        opacity: 0.2,
+        side: THREE.DoubleSide,
+        clearcoat: 1,
+        clearcoatRoughness: 0.02,
+        depthWrite: false
+      })
+    );
+    g.add(shell);
+
+    /* 球的实体感靠一层很淡的球体底，不然只剩一张贴纸 */
+    core = new THREE.Mesh(
+      new THREE.SphereGeometry(cfg.size, 32, 24),
+      new THREE.MeshBasicMaterial({
+        color: 0x0a0d14, transparent: true, opacity: 0.55, depthWrite: false
+      })
+    );
+    g.add(core);
+  } else if (cfg.modelKey && modelCache[cfg.modelKey]) {
     /* 玻璃球壳：薄、透、高光锐 */
     core = new THREE.Mesh(
       new THREE.SphereGeometry(cfg.size * 1.06, 48, 32),
@@ -395,7 +454,7 @@ function createGalaxy(host, items) {
   scene.fog = new THREE.FogExp2(C.void, 0.014);
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);
-  const camState = { r: 40, theta: 0.28, phi: 1.38, ty: 0 };
+  const camState = { r: 33, theta: 0.28, phi: 1.36, ty: 0 };
   /* phi: 与 +Y 的夹角，1.02rad ≈ 58°，略微俯视 */
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -432,7 +491,7 @@ function createGalaxy(host, items) {
       const it = items[ringIdx];
       const reserved = !it;
       const base = (ringIdx * 2.4 + ri * 1.7) % (Math.PI * 2);
-      const size = reserved ? 0.30 : (it.id === 'yiyeyishi' ? 0.95 : 0.74);
+      const size = reserved ? 0.34 : (it.id === 'yiyeyishi' ? 1.65 : 1.35);
       const color = reserved ? C.gold
         : (it.id === 'yiyeyishi' ? 0xb0653c
           : it.id === 'lingcha' ? 0x6f8a6a
@@ -467,6 +526,10 @@ async function boot() {
 
   let G;
   try {
+    items.forEach(it => {
+      const u = it.desktop || it.cover;
+      if (u) loadShot(u, it.id);
+    });
     await loadModels();
     G = createGalaxy(host, items);
   } catch (e) {
@@ -517,7 +580,7 @@ async function boot() {
     if (state.focused < 0) return;
     state.focused = -1;
     state.camFrom = { r: camState.r, theta: camState.theta, phi: camState.phi, ty: camState.ty };
-    state.camTo = { r: 40, theta: 0.28, phi: 1.38, ty: 0 };
+    state.camTo = { r: 33, theta: 0.28, phi: 1.36, ty: 0 };
     state.focusT = 0;
   }
 

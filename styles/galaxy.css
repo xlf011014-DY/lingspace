@@ -27,6 +27,8 @@
   top: 42%;
   transform: translate(-50%, -50%);
   z-index: 5;
+  opacity: 0;
+  transition: opacity .45s ease;
   text-align: center;
   pointer-events: none;
   z-index: 3;
@@ -42,14 +44,7 @@
   text-indent: .48em;
   color: rgba(232, 226, 213, .72);
 }
-.galaxy__cn {
-  font-family: var(--f-song);
-  font-size: clamp(34px, 5vw, 64px);
-  letter-spacing: .18em;
-  text-indent: .18em;
-  color: #efe8d9;
-  line-height: 1.1;
-}
+.galaxy__cn { display: none; }
 .galaxy__slogan {
   font-family: var(--f-song);
   font-size: clamp(13px, 1.05vw, 15px);
@@ -240,4 +235,19 @@
 
 @media (max-width: 900px) {
   .galaxy__labels { display: none; }
+}
+
+
+/* 鼠标进到星系里，文字才浮出来（只留标语，不留「翎空间」） */
+.galaxy__stage:hover .galaxy__core,
+.galaxy__core.is-on {
+  opacity: 1;
+}
+.galaxy__stage:hover .galaxy__latin {
+  color: rgba(232, 226, 213, .5);
+}
+.galaxy__stage:hover .galaxy__slogan {
+  max-width: 26em;
+  text-align: center;
+  line-height: 1.7;
 }

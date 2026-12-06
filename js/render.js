@@ -138,7 +138,7 @@
         '<div class="galaxy__core">' +
           '<span class="galaxy__latin">LING&nbsp;SPACE</span>' +
           '<span class="galaxy__cn">翎空间</span>' +
-          '<span class="galaxy__slogan">' + raw((p.hero && p.hero.slogan ? p.hero.slogan.join(' ') : '')) + '</span>' +
+          '<span class="galaxy__slogan">语言是箭 · 文字是弓<br>我们一同造弓搭靶</span>' +
         '</div>' +
       '</div>' +
       '<div class="galaxy__labels" id="galaxy-labels" aria-hidden="true">' +

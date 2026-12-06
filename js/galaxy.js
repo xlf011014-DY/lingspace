@@ -406,10 +406,11 @@ function buildCore(scene) {
     new THREE.SphereGeometry(R, 72, 48),
     new THREE.MeshStandardMaterial({
       map: tex,
-      roughness: 0.78,
-      metalness: 0.06,
-      emissive: 0x3a3220,
-      emissiveIntensity: 1.35
+      roughness: 0.92,
+      metalness: 0.02,
+      emissive: 0x2a2418,
+      emissiveIntensity: 0.85,
+      envMapIntensity: 0.4
     })
   );
   scene.add(planet);
@@ -447,10 +448,75 @@ function buildCore(scene) {
   return planet;
 }
 
+
+/* ---------- 程序化星空环境贴图：给所有材质一层反射 ---------- */
+function makeEnvMap() {
+  const W = 2048, H = 1024;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+
+  /* 底色：深蓝黑 */
+  const bg = x.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#04050a');
+  bg.addColorStop(0.5, '#070a12');
+  bg.addColorStop(1, '#04050a');
+  x.fillStyle = bg;
+  x.fillRect(0, 0, W, H);
+
+  /* 星云：大块极柔的色斑（暖金 + 冷蓝），决定反射的颜色倾向 */
+  const clouds = [
+    { x: 0.18, y: 0.3, r: 420, c: '138,110,70', a: 0.16 },
+    { x: 0.55, y: 0.18, r: 520, c: '70,90,140', a: 0.13 },
+    { x: 0.82, y: 0.55, r: 460, c: '110,90,80', a: 0.11 },
+    { x: 0.35, y: 0.72, r: 380, c: '60,80,120', a: 0.10 },
+    { x: 0.68, y: 0.85, r: 340, c: '120,100,72', a: 0.08 }
+  ];
+  clouds.forEach(cl => {
+    const g = x.createRadialGradient(cl.x * W, cl.y * H, 0, cl.x * W, cl.y * H, cl.r);
+    g.addColorStop(0, 'rgba(' + cl.c + ',' + cl.a + ')');
+    g.addColorStop(0.5, 'rgba(' + cl.c + ',' + (cl.a * 0.35) + ')');
+    g.addColorStop(1, 'rgba(' + cl.c + ',0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, W, H);
+  });
+
+  /* 星点：分三档亮度，少量带色温 */
+  for (let i = 0; i < 2600; i++) {
+    const px = Math.random() * W;
+    const py = Math.random() * H;
+    const r = Math.random() < 0.92 ? (0.5 + Math.random() * 0.9) : (1.4 + Math.random() * 1.6);
+    const t = Math.random();
+    const col = t < 0.12 ? '200,215,255' : t < 0.24 ? '255,236,200' : '235,240,250';
+    const a = 0.25 + Math.random() * 0.6;
+    x.fillStyle = 'rgba(' + col + ',' + a + ')';
+    x.beginPath();
+    x.arc(px, py, r, 0, Math.PI * 2);
+    x.fill();
+  }
+
+  /* 一条横贯的银河带：模糊的白 */
+  const band = x.createLinearGradient(0, H * 0.42, 0, H * 0.62);
+  band.addColorStop(0, 'rgba(210,220,240,0)');
+  band.addColorStop(0.5, 'rgba(210,220,240,.07)');
+  band.addColorStop(1, 'rgba(210,220,240,0)');
+  x.fillStyle = band;
+  x.fillRect(0, 0, W, H);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 /* ---------- 主场景 ---------- */
 function createGalaxy(host, items) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(C.void);
+  try {
+    scene.environment = makeEnvMap();
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.55;
+  } catch (e) { /* 老设备忽略 */ }
   scene.fog = new THREE.FogExp2(C.void, 0.014);
 
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 400);

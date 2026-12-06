@@ -735,7 +735,7 @@ async function boot() {
     return;
   }
 
-  const { scene, camera, renderer, orbs, camState } = G;
+  const { scene, camera, renderer, orbs, camState, corePlanet, coreClouds } = G;
   section.classList.add('is-galaxy');
 
   const state = {

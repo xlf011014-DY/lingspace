@@ -99,20 +99,96 @@ function buildDust(scene) {
   });
 }
 
+
+/* ---------- 模型：Blender 导出的顶点 JSON（几十 KB，无需 loader） ---------- */
+const MODEL_FILES = {
+  cup: 'assets/models/cup.json',
+  mountain: 'assets/models/mountain.json',
+  stone: 'assets/models/stone.json'
+};
+const modelCache = {};
+
+function jsonToGeometry(d) {
+  const pos = new Float32Array(d.v.length * 3);
+  for (let i = 0; i < d.v.length; i++) {
+    pos[i * 3] = d.v[i][0];
+    pos[i * 3 + 1] = d.v[i][1];
+    pos[i * 3 + 2] = d.v[i][2];
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setIndex(d.f);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+async function loadModels() {
+  const keys = Object.keys(MODEL_FILES);
+  await Promise.all(keys.map(async k => {
+    try {
+      const res = await fetch(MODEL_FILES[k]);
+      if (!res.ok) throw new Error(res.status);
+      modelCache[k] = jsonToGeometry(await res.json());
+    } catch (e) {
+      console.warn('[models] 加载失败', k, e);
+    }
+  }));
+}
+
 /* ---------- 星体 ---------- */
 function makeOrb(scene, cfg) {
   const g = new THREE.Group();
-  const core = new THREE.Mesh(
-    new THREE.SphereGeometry(cfg.size, 32, 24),
-    new THREE.MeshStandardMaterial({
-      color: cfg.color,
-      roughness: cfg.reserved ? 0.55 : 0.42,
-      metalness: 0.12,
-      emissive: cfg.color,
-      emissiveIntensity: cfg.reserved ? 0.05 : 0.16
-    })
-  );
-  g.add(core);
+  let core;
+  if (cfg.modelKey && modelCache[cfg.modelKey]) {
+    /* 玻璃球壳：薄、透、高光锐 */
+    core = new THREE.Mesh(
+      new THREE.SphereGeometry(cfg.size, 48, 32),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xd8e2f2,
+        metalness: 0.06,
+        roughness: 0.05,
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        clearcoat: 1,
+        clearcoatRoughness: 0.04
+      })
+    );
+    g.add(core);
+
+    /* 球里的物件：Blender 建好、导成顶点 JSON，这里直接拼几何 */
+    const MAT = {
+      cup:      { c: 0xE8EAE4, r: 0.28, m: 0.05 },   // 白瓷
+      stone:    { c: 0x8E8B84, r: 0.62, m: 0.04 },   // 灰石
+      mountain: { c: 0x7E8C7A, r: 0.55, m: 0.06 }    // 青灰山
+    };
+    const mp = MAT[cfg.modelKey] || { c: 0xcccccc, r: 0.5, m: 0.05 };
+    const inner = new THREE.Mesh(
+      modelCache[cfg.modelKey],
+      new THREE.MeshStandardMaterial({
+        color: mp.c,
+        roughness: mp.r,
+        metalness: mp.m,
+        emissive: mp.c,
+        emissiveIntensity: 0.18
+      })
+    );
+    inner.scale.setScalar(cfg.size * 1.12);
+    g.add(inner);
+  } else {
+    core = new THREE.Mesh(
+      new THREE.SphereGeometry(cfg.size, 32, 24),
+      new THREE.MeshStandardMaterial({
+        color: cfg.color,
+        roughness: cfg.reserved ? 0.55 : 0.42,
+        metalness: 0.12,
+        emissive: cfg.color,
+        emissiveIntensity: cfg.reserved ? 0.05 : 0.16
+      })
+    );
+    g.add(core);
+  }
 
   /* 辉光：sprite，比后处理便宜得多 */
   const glowTex = (() => {
@@ -362,9 +438,13 @@ function createGalaxy(host, items) {
           : it.id === 'lingcha' ? 0x6f8a6a
             : 0x8a9a9a);
 
+      const modelKey = reserved ? null
+        : (it.id === 'shanxiafeng' ? 'mountain'
+          : it.id === 'lingcha' ? 'stone'
+            : 'cup');
       const orb = makeOrb(scene, {
         idx: ringIdx, item: it, reserved,
-        size, color,
+        size, color, modelKey,
         glowColor: reserved ? C.gold : color,
         ring, base
       });
@@ -377,7 +457,7 @@ function createGalaxy(host, items) {
 }
 
 /* ---------- 启动 ---------- */
-function boot() {
+async function boot() {
   const section = document.getElementById(SECTION_ID);
   const host = document.getElementById(HOST_ID);
   if (!section || !host) return;
@@ -387,6 +467,7 @@ function boot() {
 
   let G;
   try {
+    await loadModels();
     G = createGalaxy(host, items);
   } catch (e) {
     console.warn('[galaxy] 初始化失败，保留 2D 列表', e);
